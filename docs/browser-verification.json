@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-12-13T15:54:01.466Z",
+  "baseUrl": "http://127.0.0.1:4173",
+  "viewport": {
+    "desktop": "1440 × 960",
+    "mobile": "390 × 844"
+  },
+  "checks": [
+    "The Good Fit branding and larger default typography are present",
+    "Customer purchases 2.5 metres and receives an order reference",
+    "Customer tailoring request appears in My Orders and persists after refresh",
+    "Cross-customer direct URL access is denied",
+    "Helper saves an intake for a contact without a login",
+    "Helper direct senior-only route is denied",
+    "Senior approves helper intake with a manually entered expected date",
+    "Helper progress update appears through a private tracking link",
+    "Fitting adjustments lead to a later approved fitting and final readiness",
+    "Senior records payment and final collection",
+    "Fabric consumption reduces physical stock and releases reservation once",
+    "Cancellation releases the unused fabric reservation",
+    "Mobile public navigation opens and follows a route",
+    "Mobile staff drawer and horizontally scrollable table remain usable",
+    "No uncaught browser JavaScript errors"
+  ],
+  "consoleErrors": [],
+  "screenshots": 46
+}

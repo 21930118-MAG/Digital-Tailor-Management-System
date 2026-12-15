@@ -1,0 +1,32 @@
+{
+  "name": "the-good-fit-tailor-management",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "build:demo": "node scripts/build-demo.mjs",
+    "verify:demo": "node scripts/verify-demo.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.js",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "docs:pdf": "python scripts/create_walkthrough.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.10.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "prettier": "^3.10.2",
+    "vite": "^7.2.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

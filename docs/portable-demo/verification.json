@@ -1,0 +1,87 @@
+{
+  "checkedAt": "2026-12-13T15:52:12.361Z",
+  "sourceFile": "Digital-Tailor-Demo.html",
+  "sha256": "502853753fedf47d0b53cc8fbb8a7ff5ecc2d66b74ffdd3a3272bd726f43dd0d",
+  "bytes": 2638444,
+  "internetDisabled": true,
+  "runs": [
+    {
+      "mode": "browser-storage",
+      "fileUrl": "file:///C:/CSCI490%20-%20Senior%20Project/Digital-Tailor-Demo.html",
+      "checks": [
+        "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
+        "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
+        "Customer orders 2.5 metres of fabric and receives a confirmation",
+        "Helper role saves a fabric-requiring shop intake for a customer without a login",
+        "Helper cannot open senior-only inventory through a direct hash route",
+        "Senior switches roles, manually approves the intake, and reserves three metres",
+        "Generated file:// tracking link opens the saved helper update and can be pasted into tracking",
+        "Fabric cutting changes physical stock once and cancellation releases unused reservation",
+        "Senior records a fractional stock delivery through the offline ledger",
+        "All public catalogs, account forms, staff pages, and management routes remain available",
+        "Browser storage preserves login, created orders, and stock after file refresh",
+        "Confirmed Reset Demo Data restores seed orders and stock and returns to demo login",
+        "Offline mobile staff navigation and scrollable order tables work",
+        "No uncaught JavaScript errors, HTTP requests, or supporting local-file requests"
+      ],
+      "resources": {
+        "loadedFonts": [
+          "DM Sans Variable",
+          "Manrope Variable",
+          "Cormorant Garamond"
+        ],
+        "images": [
+          {
+            "embedded": true,
+            "loaded": true
+          }
+        ],
+        "scripts": 0,
+        "styles": 0,
+        "icon": true
+      },
+      "errors": [],
+      "networkRequests": [],
+      "extraFileRequests": []
+    },
+    {
+      "mode": "memory-fallback",
+      "fileUrl": "file:///C:/CSCI490%20-%20Senior%20Project/tmp/Portable%20Presentation%20With%20Spaces/Digital-Tailor-Demo.html",
+      "checks": [
+        "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
+        "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
+        "Customer orders 2.5 metres of fabric and receives a confirmation",
+        "Helper role saves a fabric-requiring shop intake for a customer without a login",
+        "Helper cannot open senior-only inventory through a direct hash route",
+        "Senior switches roles, manually approves the intake, and reserves three metres",
+        "Generated file:// tracking link opens the saved helper update and can be pasted into tracking",
+        "Fabric cutting changes physical stock once and cancellation releases unused reservation",
+        "Senior records a fractional stock delivery through the offline ledger",
+        "All public catalogs, account forms, staff pages, and management routes remain available",
+        "Blocked localStorage supports the complete workflow in memory without reloading",
+        "Confirmed Reset Demo Data restores seed orders and stock and returns to demo login",
+        "Offline mobile staff navigation and scrollable order tables work",
+        "No uncaught JavaScript errors, HTTP requests, or supporting local-file requests"
+      ],
+      "resources": {
+        "loadedFonts": [
+          "DM Sans Variable",
+          "Manrope Variable",
+          "Cormorant Garamond"
+        ],
+        "images": [
+          {
+            "embedded": true,
+            "loaded": true
+          }
+        ],
+        "scripts": 0,
+        "styles": 0,
+        "icon": true
+      },
+      "errors": [],
+      "networkRequests": [],
+      "extraFileRequests": []
+    }
+  ]
+}

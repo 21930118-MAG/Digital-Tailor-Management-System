@@ -1,0 +1,57 @@
+# Front-End Verification
+
+Verification was performed against the actual Vite production bundle served locally, using Chromium through Playwright. Browser verification creates its own isolated browser context and fictional transactions. No existing user account or real service is used.
+
+## Passed Checks
+
+- `npm run build`: production bundle created successfully.
+- `npm test`: 20 focused domain tests passed, including preservation of existing records during the rebrand, unavailable/quota-limited storage, and local tracking URLs.
+- `npm run verify:browser`: 15 browser checks passed; 46 actual screenshots saved; no uncaught browser JavaScript errors.
+- `scripts/check-appearance.mjs`: 42 page and viewport checks at widths of 320, 390, 768, 1024, 1280, and 1440 px. No document-level horizontal overflow, and 16 px table text.
+- Desktop viewport: 1440 × 960. Mobile viewport: 390 × 844.
+
+## Portable Offline Build
+
+`npm run build:demo` produces the root-level `Digital-Tailor-Demo.html`. `npm run verify:demo` tested that actual artifact through a `file://` URL with the browser offline before it loaded. A second run tested a byte-identical copy in a folder with spaces, with access to localStorage blocked.
+
+Both runs passed 14 checks each, for 28 offline checks. These include login and role switching, customer requests, fractional fabric checkout, helper intake, senior approval, file-compatible tracking links, reservation/consumption/cancellation movements, fractional deliveries, page navigation, mobile staff navigation, and Reset Demo Data. The persistent run also checked refresh persistence. All three font families and catalog images loaded from embedded data, with zero HTTP requests, zero supporting local-file requests, and no uncaught JavaScript errors.
+
+`docs/portable-demo/verification.json` records the artifact's SHA-256 hash, file size, tested file URLs, resource checks, and individual results. Screenshots from both modes are saved beside it. Generation and presentation instructions are in `docs/PORTABLE-DEMO.md`.
+
+The exact successful browser run time, local URL, check names, and screenshot count are stored in `browser-verification.json`. Screenshot page names, roles, routes, and main actions are stored in `screenshots/manifest.json`.
+
+## Browser Journeys
+
+1. Customer purchased 2.5 metres of fabric, received an order reference, and reserved the expected stock.
+2. Customer submitted a design-prefilled tailoring request, found it in My Orders, and retained the record after refresh.
+3. A customer opening another customer's order by direct URL received an access-denied message.
+4. Helper created a new shop contact without an account and saved an intake Draft.
+5. Helper entering the senior inventory route directly was redirected to Access Denied.
+6. Senior approved the helper intake and manually entered its price, date, and assigned tailor.
+7. Helper saved In Progress, and the actual private tracking link showed the saved update.
+8. A fitting that required adjustments proceeded through more work, a later approved fitting, and senior final readiness.
+9. Senior recorded payment, settled the balance, confirmed Collected, and opened the printable confirmation.
+10. Fabric cutting reduced physical stock and released the reservation exactly once.
+11. Cancellation released an unused fabric reservation.
+12. Mobile public navigation opened and followed a route.
+13. Mobile staff navigation and a horizontally scrollable table remained usable without overflowing the document.
+14. No uncaught JavaScript page errors occurred throughout the journeys.
+15. The Good Fit branding and enlarged default typography appear in the browser.
+
+The script also captures public services, catalogs, checkout, login, registration, customer pages, staff management screens, invalid/expired/revoked tracking, access denial, and not-found states. It exercises catalog filters and customer measurement entry. Screenshots represent real saved application states.
+
+## Focused Domain Tests
+
+The Node test suite checks reservation and consumption calculations, no duplicate stock reduction at collection, cancellation after or before consumption, all-or-nothing rollback on stock failure, direct helper service-action restrictions, customer ownership, contact-only intake, senior manual approval, mailed garment arrival, measurement revision isolation, fitting approval, date revision reasons, duplicate payment keys, refund validation, settlement before handover, the final senior guard, tracking redaction, fractional transaction price snapshots, and opening stock for new fabrics.
+
+## Issues Found And Resolved
+
+- Fitting forms reused field IDs. Shared fields now use React's unique IDs so each visible label addresses its own input.
+- Sign-out could retain a protected-page return route. Navigation now leaves the protected route before the account is cleared.
+- A visually hidden table heading could escape its scroll container on mobile. The table wrapper now establishes the positioning context and contains its own horizontal scrolling.
+
+## Limits Of Verification
+
+The checks cover the agreed core journeys and important domain constraints. They do not constitute exhaustive cross-browser testing or a formal accessibility audit. The Express server, MySQL transactions, real authentication, external payments, messaging, and mailing are future integrations and are not claimed as tested.
+
+The PDF generator reopens the finished PDF, checks text and page count, and renders representative pages for visual inspection. The route coverage index maps implemented routes to presentation pages.

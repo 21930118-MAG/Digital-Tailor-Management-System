@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+# Preserve the exact bytes of the verified portable artifact and media.
+Digital-Tailor-Demo.html binary
+*.pdf binary
+*.png binary
+*.jpg binary

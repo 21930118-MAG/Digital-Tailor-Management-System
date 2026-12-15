@@ -1,0 +1,300 @@
+{
+  "checkedAt": "2026-12-13T15:54:39.648Z",
+  "checks": 42,
+  "results": [
+    {
+      "route": "/",
+      "width": 1440,
+      "scroll": 1440,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/designs",
+      "width": 1440,
+      "scroll": 1440,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/login",
+      "width": 1440,
+      "scroll": 1440,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/",
+      "width": 1280,
+      "scroll": 1280,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/designs",
+      "width": 1280,
+      "scroll": 1280,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/login",
+      "width": 1280,
+      "scroll": 1280,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "scroll": 1024,
+      "body": 16,
+      "paragraph": 17
+    },
+    {
+      "route": "/designs",
+      "width": 1024,
+      "scroll": 1024,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/login",
+      "width": 1024,
+      "scroll": 1024,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "scroll": 768,
+      "body": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/designs",
+      "width": 768,
+      "scroll": 768,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/login",
+      "width": 768,
+      "scroll": 768,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "scroll": 390,
+      "body": 16,
+      "paragraph": 17
+    },
+    {
+      "route": "/designs",
+      "width": 390,
+      "scroll": 390,
+      "body": 16,
+      "paragraph": 17
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "scroll": 390,
+      "body": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/",
+      "width": 320,
+      "scroll": 320,
+      "body": 16,
+      "paragraph": 17
+    },
+    {
+      "route": "/designs",
+      "width": 320,
+      "scroll": 320,
+      "body": 16,
+      "paragraph": 17
+    },
+    {
+      "route": "/login",
+      "width": 320,
+      "scroll": 320,
+      "body": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff",
+      "width": 1440,
+      "scroll": 1440,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders",
+      "width": 1440,
+      "scroll": 1440,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/AT-1001",
+      "width": 1440,
+      "scroll": 1440,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory",
+      "width": 1440,
+      "scroll": 1440,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff",
+      "width": 1280,
+      "scroll": 1280,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders",
+      "width": 1280,
+      "scroll": 1280,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/AT-1001",
+      "width": 1280,
+      "scroll": 1280,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory",
+      "width": 1280,
+      "scroll": 1280,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff",
+      "width": 1024,
+      "scroll": 1024,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/orders",
+      "width": 1024,
+      "scroll": 1024,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/orders/AT-1001",
+      "width": 1024,
+      "scroll": 1024,
+      "table": null,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/inventory",
+      "width": 1024,
+      "scroll": 1024,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff",
+      "width": 768,
+      "scroll": 768,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/orders",
+      "width": 768,
+      "scroll": 768,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/orders/AT-1001",
+      "width": 768,
+      "scroll": 768,
+      "table": null,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/inventory",
+      "width": 768,
+      "scroll": 768,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff",
+      "width": 390,
+      "scroll": 390,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders",
+      "width": 390,
+      "scroll": 390,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/AT-1001",
+      "width": 390,
+      "scroll": 390,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory",
+      "width": 390,
+      "scroll": 390,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff",
+      "width": 320,
+      "scroll": 320,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders",
+      "width": 320,
+      "scroll": 320,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/AT-1001",
+      "width": 320,
+      "scroll": 320,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory",
+      "width": 320,
+      "scroll": 320,
+      "table": 16,
+      "paragraph": 16
+    }
+  ]
+}

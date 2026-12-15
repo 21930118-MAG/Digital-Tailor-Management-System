@@ -1,0 +1,324 @@
+[
+  {
+    "file": "01-home.png",
+    "title": "Home",
+    "role": "Public",
+    "route": "/",
+    "action": "Discover the studio and choose a service."
+  },
+  {
+    "file": "02-services.png",
+    "title": "Our Services",
+    "role": "Public",
+    "route": "/services",
+    "action": "Choose custom tailoring, alterations, or fabrics."
+  },
+  {
+    "file": "03-designs.png",
+    "title": "Design Catalog",
+    "role": "Public",
+    "route": "/designs",
+    "action": "Search and filter designs, then prefill a request."
+  },
+  {
+    "file": "04-fabrics.png",
+    "title": "Fabric Catalog",
+    "role": "Public",
+    "route": "/fabrics",
+    "action": "Choose a fractional metre quantity."
+  },
+  {
+    "file": "05-cart.png",
+    "title": "Fabric Cart",
+    "role": "Public",
+    "route": "/cart",
+    "action": "Review 2.5 metres and preserve the bag across navigation."
+  },
+  {
+    "file": "06-checkout-login.png",
+    "title": "Checkout Sign-In",
+    "role": "Public",
+    "route": "/checkout",
+    "action": "Sign in before confirming a fabric order."
+  },
+  {
+    "file": "07-login.png",
+    "title": "Login & Demo Access",
+    "role": "Public",
+    "route": "/login",
+    "action": "Enter clearly labelled customer, helper, or senior demos."
+  },
+  {
+    "file": "08-register.png",
+    "title": "Customer Registration",
+    "role": "Public",
+    "route": "/register",
+    "action": "Create a customer account linked to a contact record."
+  },
+  {
+    "file": "09-checkout.png",
+    "title": "Fabric Checkout",
+    "role": "Customer",
+    "route": "/checkout",
+    "action": "Confirm collection and payment at the shop."
+  },
+  {
+    "file": "10-fabric-confirmation.png",
+    "title": "Fabric Purchase Confirmation",
+    "role": "Customer",
+    "route": "/checkout",
+    "action": "The order reference confirms a 2.5 m reservation."
+  },
+  {
+    "file": "11-tailoring-request.png",
+    "title": "Tailoring Request",
+    "role": "Customer",
+    "route": "/request-order",
+    "action": "A selected design prefills the form. Price and date stay pending."
+  },
+  {
+    "file": "12-my-orders.png",
+    "title": "My Orders",
+    "role": "Customer",
+    "route": "/my-orders",
+    "action": "Find the newly submitted request among your own orders."
+  },
+  {
+    "file": "13-customer-order.png",
+    "title": "Customer Order Details",
+    "role": "Customer",
+    "route": "/my-orders/:orderId",
+    "action": "Review progress and the next action."
+  },
+  {
+    "file": "14-cross-customer-denied.png",
+    "title": "Order Ownership Protection",
+    "role": "Customer",
+    "route": "/my-orders/AT-1003",
+    "action": "A customer cannot open another customer’s order."
+  },
+  {
+    "file": "15-repair-request.png",
+    "title": "Mailed Repair Request",
+    "role": "Customer",
+    "route": "/request-order?type=repair",
+    "action": "Choose optional mailed intake; garment arrival is required."
+  },
+  {
+    "file": "16-helper-dashboard.png",
+    "title": "Helper Dashboard",
+    "role": "Helper Tailor",
+    "route": "/staff",
+    "action": "View assigned work and authorized intakes."
+  },
+  {
+    "file": "17-helper-intake.png",
+    "title": "Shop Intake Without Login",
+    "role": "Helper Tailor",
+    "route": "/staff/orders/new",
+    "action": "Create a contact record and save a shop intake draft."
+  },
+  {
+    "file": "18-helper-route-denied.png",
+    "title": "Senior Route Guard",
+    "role": "Helper Tailor",
+    "route": "/staff/inventory",
+    "action": "Direct inventory URLs are denied for helpers."
+  },
+  {
+    "file": "19-senior-dashboard.png",
+    "title": "Senior Dashboard",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff",
+    "action": "Review active orders, overdue jobs, upcoming fittings, and stock alerts."
+  },
+  {
+    "file": "20-staff-orders.png",
+    "title": "Staff Order List",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders",
+    "action": "Search and filter by service, source, status, tailor, and date."
+  },
+  {
+    "file": "21-senior-approval.png",
+    "title": "Senior Approval & Manual Date",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders/:orderId",
+    "action": "Manually agree a price, completion date, and assigned tailor."
+  },
+  {
+    "file": "22-helper-progress.png",
+    "title": "Helper Work Update",
+    "role": "Helper Tailor",
+    "route": "/staff/orders/:orderId",
+    "action": "Save a permitted progress update without senior controls."
+  },
+  {
+    "file": "23-private-tracking.png",
+    "title": "Private Order Tracking",
+    "role": "Public",
+    "route": "/track/:token",
+    "action": "The saved work update appears in a limited public summary."
+  },
+  {
+    "file": "24-measurements.png",
+    "title": "Measurement Revisions",
+    "role": "Helper Tailor",
+    "route": "/staff/orders/:orderId",
+    "action": "Record order-specific measurements with revision history."
+  },
+  {
+    "file": "25-fitting-adjustments.png",
+    "title": "Fitting Feedback & Adjustments",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders/AT-1003",
+    "action": "Review adjustments from the first visit and the next scheduled fitting."
+  },
+  {
+    "file": "26-fitting-approved.png",
+    "title": "Final Fitting Approval",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders/AT-1003",
+    "action": "Record customer approval before senior final readiness."
+  },
+  {
+    "file": "27-payment.png",
+    "title": "Payment & Balance",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders/:orderId",
+    "action": "Record payment separately from garment progress."
+  },
+  {
+    "file": "28-collection-receipt.png",
+    "title": "Collection Confirmation",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders/:orderId",
+    "action": "Settle the balance, confirm handover, and view a printable confirmation."
+  },
+  {
+    "file": "29-customers.png",
+    "title": "Customer Directory",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/customers",
+    "action": "Search contacts and create customer records without accounts."
+  },
+  {
+    "file": "30-customer-detail.png",
+    "title": "Customer Details",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/customers/:customerId",
+    "action": "See contact information and measurements linked to permitted orders."
+  },
+  {
+    "file": "31-fittings.png",
+    "title": "Fitting Appointment List",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/fittings",
+    "action": "Filter appointments and open the associated order."
+  },
+  {
+    "file": "32-design-management.png",
+    "title": "Design Management",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/designs",
+    "action": "Add, edit, publish, archive, and restore designs."
+  },
+  {
+    "file": "33-inventory.png",
+    "title": "Fabric Inventory",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/inventory",
+    "action": "Read physical, reserved, and available metres from the ledger."
+  },
+  {
+    "file": "34-stock-history.png",
+    "title": "Fabric Movement History",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/inventory/:fabricId",
+    "action": "See opening stock, reservation, and the later cut transaction."
+  },
+  {
+    "file": "35-reports.png",
+    "title": "Studio Reports",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/reports",
+    "action": "Review summaries derived from stored transactions."
+  },
+  {
+    "file": "36-staff-management.png",
+    "title": "Staff Management",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/users",
+    "action": "Manage roles and activation while protecting the final senior."
+  },
+  {
+    "file": "37-counter-sale.png",
+    "title": "Counter Fabric Sale",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders/new",
+    "action": "Record an in-store fabric purchase against shared inventory."
+  },
+  {
+    "file": "38-tracking-entry.png",
+    "title": "Tracking Entry",
+    "role": "Public",
+    "route": "/track",
+    "action": "Enter a private code or paste the tracking URL."
+  },
+  {
+    "file": "39-invalid-demo.png",
+    "title": "Invalid Tracking Link",
+    "role": "Public",
+    "route": "/track/:token",
+    "action": "A clear message explains why the private link cannot be opened."
+  },
+  {
+    "file": "39-expired-demo.png",
+    "title": "Expired Tracking Link",
+    "role": "Public",
+    "route": "/track/:token",
+    "action": "A clear message explains why the private link cannot be opened."
+  },
+  {
+    "file": "39-revoked-demo.png",
+    "title": "Revoked Tracking Link",
+    "role": "Public",
+    "route": "/track/:token",
+    "action": "A clear message explains why the private link cannot be opened."
+  },
+  {
+    "file": "40-not-found.png",
+    "title": "Not Found",
+    "role": "Public",
+    "route": "/*",
+    "action": "Recover gracefully from an unknown route."
+  },
+  {
+    "file": "41-mobile-home.png",
+    "title": "Mobile Home",
+    "role": "Public",
+    "route": "/",
+    "action": "Browse the responsive studio on a phone."
+  },
+  {
+    "file": "42-mobile-dashboard.png",
+    "title": "Mobile Staff Dashboard",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff",
+    "action": "Read the studio overview on a phone."
+  },
+  {
+    "file": "43-mobile-navigation.png",
+    "title": "Mobile Staff Navigation",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff",
+    "action": "A drawer exposes role-appropriate navigation."
+  },
+  {
+    "file": "44-mobile-orders.png",
+    "title": "Mobile Order Table",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders",
+    "action": "Scroll the table within its container."
+  }
+]
