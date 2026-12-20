@@ -19,6 +19,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
     "verify:browser": "node scripts/verify-browser.mjs",
+    "docs:database": "node scripts/capture-database.mjs",
     "docs:pdf": "python scripts/create_walkthrough.py"
   },
   "dependencies": {

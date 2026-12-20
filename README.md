@@ -17,6 +17,8 @@ npm start
 
 Open [The Good Fit](http://127.0.0.1:3000). For later runs, start MySQL and run `npm start`. To develop with live reload, run `npm run dev:api` and `npm run dev` in separate terminals. Vite forwards `/api` to Express.
 
+[Browse all 12 MySQL tables](docs/screenshots/database/README.md) to see the sample orders, payments and stock records.
+
 **To explore the React source without MySQL**, run the following commands and open the local URL printed by Vite.
 
 ```powershell
