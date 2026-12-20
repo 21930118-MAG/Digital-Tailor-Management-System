@@ -1,26 +1,50 @@
 import StudioImage from "../../components/ui/StudioImage.jsx";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Trash2, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useCart } from "../../contexts/CartContext.jsx";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { orderService } from "../../services/orderService.js";
-import { money } from "../../utils/formatters.js";
+import { catalogService } from "../../services/catalogService.js";
+import { positive } from "../../utils/validators.js";
+import { money, lineTotal, fabricTotal } from "../../utils/formatters.js";
 import {
   PageHeading,
   Empty,
   Notice,
+  useData,
   ActionForm,
 } from "../../components/ui/Common.jsx";
 export default function CartPage({ checkout = false }) {
   const cart = useCart(),
     { account } = useAuth(),
-    [error, setError] = useState(""),
-    [order, setOrder] = useState(null);
-  const total = cart.items.reduce(
-    (s, x) => s + x.quantity * x.pricePerMetre,
-    0,
-  );
+    [quantities, setQuantities] = useState({}),
+    [order, setOrder] = useState(null),
+    [checkoutKey] = useState(() => crypto.randomUUID());
+  const catalog = useData(catalogService.get);
+  const errors = {};
+  for (const item of cart.items) {
+    const current = catalog.data?.fabrics.find((f) => f.id === item.fabricId);
+    try {
+      const quantity = positive(
+        quantities[item.fabricId] ?? item.quantity,
+        "Metres",
+      );
+      if (catalog.data && !current)
+        errors[item.fabricId] =
+          "This fabric is no longer available. Remove it from your bag.";
+      else if (current && current.price !== item.pricePerMetre)
+        errors[item.fabricId] =
+          "The price changed. Remove this fabric and add it again from the catalog.";
+      else if (current && quantity > current.available)
+        errors[item.fabricId] =
+          `Only ${current.available} m available. Reduce the quantity or remove this fabric.`;
+    } catch (err) {
+      errors[item.fabricId] = err.message;
+    }
+  }
+  const blocked = Object.keys(errors).length > 0 || !!catalog.error;
+  const total = blocked ? "Review Bag" : money(fabricTotal(cart.items));
   if (order)
     return (
       <div className="page-container narrow">
@@ -50,7 +74,7 @@ export default function CartPage({ checkout = false }) {
             : "The beginning of something made for you."
         }
       />
-      {error && <Notice error>{error}</Notice>}
+      {catalog.error && <Notice error>{catalog.error}</Notice>}
       {!cart.items.length ? (
         <Empty
           title="Your Bag Is Waiting"
@@ -77,21 +101,26 @@ export default function CartPage({ checkout = false }) {
                         type="number"
                         step="0.01"
                         min="0.01"
-                        defaultValue={x.quantity}
-                        key={x.fabricId + x.quantity}
-                        onBlur={(e) => {
-                          try {
-                            cart.update(x.fabricId, e.target.value);
-                            setError("");
-                          } catch (err) {
-                            setError(err.message);
-                          }
+                        value={quantities[x.fabricId] ?? x.quantity}
+                        aria-invalid={!!errors[x.fabricId]}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setQuantities({ ...quantities, [x.fabricId]: value });
+                          if (
+                            value &&
+                            e.target.validity.valid &&
+                            Number.isFinite(Number(value))
+                          )
+                            cart.update(x.fabricId, value);
                         }}
                       />
                     </label>
                   )}
+                  {errors[x.fabricId] && (
+                    <Notice error>{errors[x.fabricId]}</Notice>
+                  )}
                 </div>
-                <strong>{money(x.quantity * x.pricePerMetre)}</strong>
+                <strong>{errors[x.fabricId] ? "" : money(lineTotal(x))}</strong>
                 {!checkout && (
                   <button
                     className="icon-button"
@@ -109,7 +138,7 @@ export default function CartPage({ checkout = false }) {
             <h2>Order Summary</h2>
             <div className="summary-line">
               <span>Fabric Total</span>
-              <strong>{money(total)}</strong>
+              <strong>{total}</strong>
             </div>
             <div className="summary-line">
               <span>Collection</span>
@@ -117,19 +146,26 @@ export default function CartPage({ checkout = false }) {
             </div>
             <div className="summary-line total">
               <span>Total</span>
-              <strong>{money(total)}</strong>
+              <strong>{total}</strong>
             </div>
             <p>
               Payment at the shop by cash, card, or bank transfer. Stock is
               checked again when you confirm.
             </p>
-            {checkout ? (
+            {blocked ? (
+              checkout && (
+                <Link className="button" to="/cart">
+                  Review Your Bag
+                </Link>
+              )
+            ) : checkout ? (
               account?.role === "customer" ? (
                 <ActionForm
                   label="Confirm Fabric Order"
                   onSubmit={async () => {
                     const created = await orderService.create({
                       type: "Fabric Sale",
+                      idempotencyKey: checkoutKey,
                       fabricLines: cart.items,
                     });
                     cart.clear();

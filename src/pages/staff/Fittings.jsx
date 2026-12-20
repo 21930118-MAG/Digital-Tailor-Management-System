@@ -40,7 +40,14 @@ export default function Fittings() {
           <Field
             label="Outcome"
             name="outcome"
-            options={["All", "Scheduled", "Adjustments Required", "Approved"]}
+            options={[
+              "All",
+              "Scheduled",
+              "Adjustments Required",
+              "Approved",
+              "No Show",
+              "Cancelled",
+            ]}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           />

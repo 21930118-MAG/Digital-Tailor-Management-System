@@ -45,6 +45,7 @@ async function shot(file, title, role, route, action, options = {}) {
   if (!preserveScroll) await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "docs/screenshots/" + file + ".png",
+    animations: "disabled",
     fullPage: false,
     ...screenshotOptions,
   });
@@ -87,6 +88,20 @@ const waitStatus = (orderId, status) =>
     { orderId, status },
   );
 const checks = [];
+const clickButton = (name) =>
+  page.getByRole("button", { name, exact: true }).click();
+const field = (name) =>
+  page
+    .getByLabel(name, { exact: true })
+    .or(page.getByRole("combobox", { name, exact: true }));
+async function confirmAction(name) {
+  await clickButton(name);
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Confirm", exact: true })
+    .click();
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+}
 function passed(name) {
   checks.push(name);
   console.log("PASS " + name);
@@ -147,6 +162,21 @@ try {
     .getByRole("button", { name: "Add To Cart" })
     .click();
   await page.getByRole("link", { name: "View Cart", exact: true }).click();
+  const quantity = field("Natural Linen Metres");
+  await quantity.fill("0");
+  await page.getByText(/Metres must be positive/).waitFor();
+  await quantity.fill("999");
+  await page.getByText(/Reduce the quantity/).waitFor();
+  assert.equal(
+    await page.getByRole("link", { name: "Continue To Checkout" }).count(),
+    0,
+  );
+  await quantity.fill("2.5");
+  await page.getByRole("link", { name: "Continue To Checkout" }).waitFor();
+  await quantity.blur();
+  passed(
+    "Invalid cart quantities stay editable and block checkout until corrected",
+  );
   await shot(
     "05-cart",
     "Fabric Cart",
@@ -338,8 +368,9 @@ try {
   await page.getByLabel("Agreed Price (USD)", { exact: true }).fill("32");
   await page.getByLabel("Expected Completion Date", { exact: true }).fill(day);
   await page
-    .getByRole("button", { name: "Approve & Queue" })
-    .scrollIntoViewIfNeeded();
+    .getByRole("heading", { name: "Approve This Request" })
+    .evaluate((el) => el.closest(".panel").scrollIntoView({ block: "end" }));
+  await page.evaluate(() => window.scrollBy(0, 30));
   await shot(
     "21-senior-approval",
     "Senior Approval & Manual Date",
@@ -484,6 +515,9 @@ try {
   await go("/staff/orders/" + sale.id);
   await page.getByRole("button", { name: "Cancel Order", exact: true }).click();
   await page
+    .getByLabel("Cancellation Reason")
+    .fill("The customer changed their fabric choice.");
+  await page
     .getByRole("dialog")
     .getByRole("button", { name: "Confirm", exact: true })
     .click();
@@ -543,12 +577,36 @@ try {
     "See opening stock, reservation, and the later cut transaction.",
   );
   await go("/staff/reports");
+  await field("From").fill("2099-01-02");
+  await field("Through").fill("2099-01-01");
+  await page
+    .getByRole("alert")
+    .getByText(/Choose an end date/)
+    .waitFor();
+  assert.equal(await page.locator(".stat").count(), 0);
+  await field("Through").fill("2099-01-02");
+  await page.getByText(/No orders match/).waitFor();
+  await clickButton("Clear Filters");
+  await field("Service").selectOption("Repair Or Alteration");
+  await field("Source").selectOption("In Store");
+  await field("Order Status").selectOption("Ready For Collection");
+  assert.deepEqual(await page.locator(".stat strong").allTextContents(), [
+    "1",
+    "1",
+    "$25.00",
+    "$10.00",
+  ]);
+  assert.equal(await page.locator("tbody tr").count(), 2);
+  await clickButton("Clear Filters");
+  passed(
+    "Report filters validate periods and calculate selected payments, refunds and balances",
+  );
   await shot(
     "35-reports",
     "Studio Reports",
     "Senior Tailor / Admin",
     "/staff/reports",
-    "Review summaries derived from stored transactions.",
+    "Filter orders and receipts by period, service, source or stage.",
   );
   await go("/staff/users");
   await shot(
@@ -559,15 +617,202 @@ try {
     "Manage roles and activation while protecting the final senior.",
   );
   await go("/staff/orders/new");
+  await field("Choose Customer").selectOption("c1");
+  await field("Copy Measurements From").selectOption("AT-1001");
+  assert.equal(await field("Chest (cm)").inputValue(), "92");
+  await field("Chest (cm)").fill("96");
+  await field("Garment").fill("New jacket");
+  await field("Your Instructions").fill(
+    "Use the earlier measurements with a wider chest.",
+  );
+  await clickButton("Submit Request");
+  await page.getByRole("link", { name: "View Order Details" }).waitFor();
+  store = await getStore();
+  assert.equal(store.orders.at(-1).measurements[0].values.Chest, 96);
+  assert.equal(store.orders[0].measurements[0].values.Chest, 92);
+  passed("Copying measurements starts a separate editable order snapshot");
+  await go("/staff/orders/new");
+  await field("Choose Customer").selectOption("c2");
   await page.getByLabel("Service Type").selectOption("Fabric Sale");
+  await page.locator("select[name=fabricId]").selectOption("f4");
+  await field("Required Metres").fill("1.25");
+  await field("Record Full Payment And Hand Over Now").check();
+  await field("Receipt Reference").fill("COUNTER-20");
+  await page
+    .locator(".request-layout button[type=submit]")
+    .evaluate((el) => el.scrollIntoView({ block: "end" }));
+  await page.evaluate(() => window.scrollBy(0, 40));
   await shot(
     "37-counter-sale",
     "Counter Fabric Sale",
     "Senior Tailor / Admin",
     "/staff/orders/new",
-    "Record an in-store fabric purchase against shared inventory.",
+    "Take $20 for 1.25 m of cotton and record handover in one step.",
+    { preserveScroll: true },
+  );
+  await clickButton("Confirm Counter Sale");
+  await page.getByRole("heading", { name: "Counter Sale Complete." }).waitFor();
+  store = await getStore();
+  const counter = store.orders.at(-1);
+  assert.equal(counter.status, "Collected");
+  assert.equal(counter.payments[0].amount, 20);
+  assert.equal(
+    store.movements.filter((m) => m.orderId === counter.id).length,
+    2,
+  );
+  passed("Counter payment and handover commit with one stock consumption");
+  await go("/staff/orders/AT-1002");
+  assert.equal(
+    await page.getByRole("button", { name: "Approve & Queue" }).count(),
+    0,
+  );
+  await clickButton("Place On Hold");
+  await clickButton("Confirm");
+  await page.getByText("Reason is required.").waitFor();
+  await field("Hold Reason").fill("Confirm return address before inspection.");
+  await clickButton("Confirm");
+  await waitStatus("AT-1002", "On Hold");
+  await page.getByRole("heading", { name: "On Hold", exact: true }).waitFor();
+  assert.deepEqual(
+    await page.locator('select[name="status"] option').allTextContents(),
+    ["Awaiting Garment"],
+  );
+  await clickButton("Save Progress");
+  await waitStatus("AT-1002", "Awaiting Garment");
+  await page
+    .getByRole("heading", { name: "Awaiting Garment", exact: true })
+    .waitFor();
+  await field("Next Stage").selectOption("Garment Received");
+  await clickButton("Save Progress");
+  await waitStatus("AT-1002", "Garment Received");
+  await page.getByRole("button", { name: "Approve & Queue" }).waitFor();
+  passed(
+    "Hold requires a reason and resumes mailed work at the saved stage before arrival",
+  );
+  await go("/staff/orders/AT-1005");
+  await field("Next Stage").selectOption("In Progress");
+  await clickButton("Save Progress");
+  await waitStatus("AT-1005", "In Progress");
+  await page
+    .getByRole("heading", { name: "In Progress", exact: true })
+    .waitFor();
+  await field("Next Stage").selectOption("Ready For Fitting");
+  await clickButton("Save Progress");
+  await page
+    .getByRole("heading", { name: "Ready For Fitting", exact: true })
+    .waitFor();
+  await page.getByRole("tab", { name: "Fittings" }).click();
+  const visitDate = new Date(Date.now() + 86400000 * 3)
+    .toISOString()
+    .slice(0, 10);
+  await field("Appointment Date").fill(visitDate);
+  await field("Appointment Time").fill("11:45");
+  await clickButton("Schedule Fitting");
+  await field("Customer Decision").selectOption("No Show");
+  await clickButton("Save Fitting Outcome");
+  await page.locator(".fitting-record").getByText("No Show").waitFor();
+  await page.getByRole("button", { name: "Schedule Fitting" }).waitFor();
+  assert.equal((await getStore()).orders[4].status, "Ready For Fitting");
+  passed("A no-show preserves Ready For Fitting and allows a new visit");
+  await go("/staff/inventory/f4");
+  await field("Catalog Status").selectOption("Archived");
+  await clickButton("Save Fabric Settings");
+  await page.waitForFunction(
+    () =>
+      JSON.parse(localStorage.getItem("the-good-fit-demo-v1")).fabrics[3]
+        .archived,
+  );
+  await go("/fabrics");
+  assert.equal(
+    await page.getByText("Everyday Cotton", { exact: true }).count(),
+    0,
+  );
+  await go("/staff/orders/" + counter.id);
+  await page.getByText("Everyday Cotton", { exact: true }).waitFor();
+  passed(
+    "Archiving hides the fabric from sale while preserving historical order details",
+  );
+  await go("/staff/designs");
+  await field("Design Name").fill("Demo Coat");
+  await field("Description").fill("Wool coat with a relaxed fit.");
+  await clickButton("Save Design");
+  await page.getByRole("heading", { name: "Demo Coat" }).waitFor();
+  await go("/designs");
+  await page.getByRole("heading", { name: "Demo Coat" }).waitFor();
+  await go("/staff/designs");
+  const coat = page
+    .locator(".design-admin-row")
+    .filter({ hasText: "Demo Coat" });
+  await coat.getByRole("button", { name: "Archive", exact: true }).click();
+  await clickButton("Confirm");
+  await coat.getByText("Archived", { exact: true }).waitFor();
+  await go("/designs");
+  assert.equal(await page.getByText("Demo Coat", { exact: true }).count(), 0);
+  passed("Publishing and archiving a design updates the public catalog");
+  await go("/staff/users");
+  await field("Full Name").fill("Sara Demo");
+  await field("Email Address").fill("sara@example.com");
+  await field("Temporary Password").fill("Tailor123!");
+  await clickButton("Create Staff Account");
+  await page.getByRole("heading", { name: "Sara Demo" }).waitFor();
+  await page
+    .locator(".staff-account")
+    .filter({ hasText: "Nour Mansour" })
+    .getByRole("button", { name: "Deactivate Account" })
+    .click();
+  await clickButton("Confirm");
+  await page.getByText(/Review open assignments/).waitFor();
+  await confirmAction("Activate Account");
+  await page.getByText(/Review open assignments/).waitFor({ state: "hidden" });
+  passed(
+    "Senior creates a staff account and sees assignments when disabling and reactivating a helper",
+  );
+  await go("/staff/orders/AT-1001");
+  const originalDate = await field("Expected Completion Date").inputValue();
+  await field("Expected Completion Date").fill(day);
+  await field("Revision Reason").fill("Extra finishing requested at the shop.");
+  await clickButton("Save Agreement Revision");
+  await page.waitForFunction(
+    (value) =>
+      JSON.parse(localStorage.getItem("the-good-fit-demo-v1")).orders[0]
+        .expectedDate === value,
+    day,
+  );
+  await page.getByRole("tab", { name: "History" }).click();
+  const revised = await page.locator(".timeline li").first().innerText();
+  assert.ok(
+    revised.includes(originalDate) &&
+      revised.includes(day) &&
+      revised.includes("Extra finishing"),
+  );
+  await confirmAction("Revoke Tracking Link");
+  await go("/track/private-at-1001-7f9c");
+  assert.match(await page.getByRole("alert").innerText(), /revoked/);
+  assert.equal(await page.locator(".tracking-result").count(), 0);
+  passed(
+    "Revised agreements retain both dates and a revoked private link stops displaying the order",
   );
   await logout();
+  await go("/register");
+  await field("Full Name").fill("Rana Demo");
+  await field("Email Address").fill("customer@thegoodfit.demo");
+  await field("Password").fill("Tailor123!");
+  await clickButton("Create Account");
+  await page.getByText(/already exists/).waitFor();
+  assert.equal(await field("Full Name").inputValue(), "Rana Demo");
+  await field("Email Address").fill("rana@example.com");
+  await clickButton("Create Account");
+  await page.waitForURL("**/my-orders");
+  await go("/my-orders/AT-9999");
+  await page.getByText("Order not found.").waitFor();
+  await page.goBack();
+  await page.waitForURL("**/my-orders");
+  await page.goForward();
+  await page.getByText("Order not found.").waitFor();
+  await logout();
+  passed(
+    "Registration preserves invalid entries and creates a customer with working history navigation",
+  );
   await go("/track");
   await shot(
     "38-tracking-entry",
@@ -636,6 +881,11 @@ try {
     "Read the studio overview on a phone.",
   );
   await page.getByRole("button", { name: "Open Navigation" }).click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".sidebar.open")?.getBoundingClientRect().left ===
+      0,
+  );
   await shot(
     "43-mobile-navigation",
     "Mobile Staff Navigation",
@@ -645,6 +895,13 @@ try {
   );
   await page.getByRole("link", { name: "Orders", exact: true }).click();
   await page.waitForURL("**/staff/orders");
+  await page.waitForFunction(
+    () => document.querySelector(".sidebar").getBoundingClientRect().right <= 0,
+  );
+  await page
+    .locator(".orders-panel .table-scroll")
+    .evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.evaluate(() => window.scrollBy(0, -96));
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
@@ -657,6 +914,7 @@ try {
     "Senior Tailor / Admin",
     "/staff/orders",
     "Scroll the table within its container.",
+    { preserveScroll: true },
   );
   passed("Mobile staff drawer and horizontally scrollable table remain usable");
   assert.deepEqual(errors, []);
@@ -698,8 +956,9 @@ try {
         })),
     })),
   );
+  await fs.mkdir("tmp", { recursive: true });
   await page.screenshot({
-    path: "docs/screenshots/verification-failure.png",
+    path: "tmp/verification-failure.png",
     fullPage: true,
   });
   console.error(error);

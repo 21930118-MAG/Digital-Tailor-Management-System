@@ -11,7 +11,12 @@ export function canReadOrder(account, order) {
     account?.active &&
     (account.role === "senior" ||
       (account.role === "helper" &&
-        (order.assignedTo === account.id || order.createdBy === account.id)) ||
+        (order.assignedTo === account.id ||
+          (!order.assignedTo &&
+            order.createdBy === account.id &&
+            ["Draft", "Awaiting Garment", "Garment Received"].includes(
+              order.status,
+            )))) ||
       (account.role === "customer" && account.customerId === order.customerId))
   );
 }

@@ -38,7 +38,7 @@ Safe Account: `{id,name,email,role,active,customerId?}`. A contact can exist wit
 
 ## Orders
 
-`GET /orders` returns an array scoped to the session. Senior: all; helper: assigned orders and own intakes; customer: own linked contact. Each list item contains the Order fields below plus `customerName`.
+`GET /orders` returns orders scoped to the session. Seniors see all orders. Helpers see assigned orders and their own unassigned drafts or mail intakes. Reassignment ends the previous helper's access. Customers see orders for their own linked contact with staff work notes and internal reasons removed. Each list item includes `customerName` and `assignedName` where available.
 
 `GET /orders/:orderId` returns an authorized Order plus `customer` contact details, safe active/inactive staff references in `staff`, fabric references in `fabrics`, and the selected `design`. Preserve inactive staff references in audit displays. Return an error rather than another customer's data.
 
@@ -59,6 +59,8 @@ Safe Account: `{id,name,email,role,active,customerId?}`. A contact can exist wit
 
 For staff, optionally replace `customerId` with `newCustomer: {name,email,phone,notes}`. The server creates both contact and order atomically. For customers, ignore customerId and use their linked customer record. A helper cannot create Fabric Sale. Customer or senior fabric purchases require at least one line and reserve stock atomically. Prices per metre are read from the catalog at confirmation. The response is the saved Order.
 
+Walk-ins need a name and at least one usable contact method. Login accounts require email. A service request needs a garment and instructions. Reject unavailable designs and archived fabrics. The client sends an `idempotencyKey` for the request. A senior counter order may include `handover: {method,reference}`. Compute the total from current prices, record the full payment, consume the reservation and set the collection timestamp in a single transaction. Reject a changed cart price so the customer can review it.
+
 ### Order Shape
 
 ```json
@@ -67,8 +69,9 @@ For staff, optionally replace `customerId` with `newCustomer: {name,email,phone,
   "createdBy":"a2","assignedTo":"a2","status":"Draft","price":null,"expectedDate":null,
   "createdAt":"2026-12-13T10:00:00Z","designId":"d1","garment":"Blazer",
   "intakeMethod":"Shop Drop-Off","instructions":"Relaxed shoulders.",
-  "fabricLines":[{"fabricId":"f2","quantity":3,"pricePerMetre":48,"reserved":false,"consumed":false}],
-  "measurements":[{"id":"m1","actorId":"a2","time":"2026-12-13T10:00:00Z","values":{"Chest":94}}],
+  "currencyCode":"USD","collectedAt":null,
+  "fabricLines":[{"id":"line1","fabricId":"f2","quantity":3,"pricePerMetre":48,"reserved":false,"consumed":false}],
+  "measurements":[{"id":"m1","revisionNo":1,"actorId":"a2","time":"2026-12-13T10:00:00Z","values":{"Chest":94}}],
   "payments":[],"fittings":[],
   "history":[{"id":"h1","actorId":"a2","time":"2026-12-13T10:00:00Z","action":"Order Created","note":"In Store request"}],
   "trackingToken":"unguessable-token","trackingExpires":"2027-12-13","trackingRevoked":false
@@ -82,13 +85,13 @@ All bodies include `orderId` as sent by the current client, even though it is al
 | POST Route | Other Body Fields | Authorization / Rules |
 | --- | --- | --- |
 | `/orders/:id/approve` | `price, expectedDate, assignedTo` | Senior. Draft, Submitted, or Garment Received service job. Require manual date and active tailor. Reserve fabric and queue together. |
-| `/orders/:id/transition` | `status` | Staff within order scope. Apply shared status graph and role restrictions. Senior final readiness, cancellation, and handover. Collection requires settled balance. |
+| `/orders/:id/transition` | `status,reason?` | Authorized staff. Only seniors hold, resume, cancel, release or hand over. Require a reason for hold and cancellation. Resume only to the previous stage from order history. Collection requires a settled balance. |
 | `/orders/:id/revise` | `price, expectedDate, assignedTo, reason` | Senior. Active approved service agreement; require reason and preserve prior values in audit history. |
 | `/orders/:id/note` | `note` | Authorized staff. Append work history. |
 | `/orders/:id/measurements` | `values: {Chest,Waist,...}` | Authorized staff. Append order-specific revision; never overwrite prior orders. |
 | `/orders/:id/consume` | None | Authorized staff on active production job. Consume only unused reservation once. |
 | `/orders/:id/fitting` | `date,time,notes` | Authorized staff on an approved active service job. Reject same-tailor appointment collision. |
-| `/orders/:id/fittingOutcome` | `fittingId,outcome,notes` | Authorized staff. Outcome `Approved` or `Adjustments Required`, Ready For Fitting only. Senior final release is separate. |
+| `/orders/:id/fittingOutcome` | `fittingId,outcome,notes` | Authorized staff at Ready For Fitting. Record Approved, Adjustments Required or No Show. A no-show leaves attendance unset and permits rescheduling. Senior release is separate. |
 | `/orders/:id/revoke` | None | Senior. Revoke private tracking and append history. |
 
 Status constants and allowed transitions are defined in `src/utils/orderRules.js`. The back-end must implement equivalent checks independently. In particular, a helper cannot write dates/prices, manage payments/stock/accounts, approve work, cancel an order, or confirm final readiness or handover. A helper recording garment arrival does not approve the mailed repair.
@@ -109,12 +112,12 @@ No customer contact, measurements, work instructions, staff IDs, prices, payment
 | --- | --- | --- |
 | `GET /customers` | Array of `{id,name,email,phone,notes,orders:[...permittedOrders]}` | Staff directory; related orders filtered by scope |
 | `POST /customers` | `{name,email,phone,notes}` -> contact | Staff; no login is created |
-| `GET /staff` | Safe staff Account array | Senior |
+| `GET /staff` | Safe staff Account array with `openOrders` IDs | Senior |
 | `POST /staff` | New `{name,email,password,role}` or existing `{id,role,active}` -> safe Account | Senior; protect final active senior, retain historical references |
 | `GET /inventory` | Fabric array with `physical,reserved,available,movements` | Senior |
 | `POST /inventory` | `{name,material,color,description,image,price,threshold}` -> Fabric | Senior; starts with zero stock, then record its opening movement |
 | `POST /inventory/movements` | `{fabricId,kind,physicalChange,reason}` -> `{physical,reserved,available}` | Senior; types Opening Stock, Delivery, Consumption, Correction |
-| `POST /inventory/settings` | `{fabricId,price,threshold}` -> Fabric | Senior; preserve prior transaction prices |
+| `POST /inventory/settings` | `{fabricId,price,threshold,name?,material?,color?,description?,archived?}` -> Fabric | Senior. Archive without losing prior prices and movements |
 
 Movement: `{id,fabricId,orderId?,time,actorId,reason,physicalChange,reservationChange}`. Physical stock is the sum of physical changes. Reserved metres are the sum of reservation changes. Available is physical less reserved. Every committed balance must have physical >= reserved >= 0.
 
@@ -128,15 +131,30 @@ Example: opening physical +10, reservation +3 gives physical 10, reserved 3, ava
 {"orderId":"AT-1008","amount":30,"kind":"Payment","method":"Cash","reference":"RCPT-008","idempotencyKey":"unique-client-uuid"}
 ```
 
-Kinds: Payment or Refund. Methods: Cash, Card, Bank Transfer. Amount is a positive input; refunds are stored as negative signed payment amounts. Reject values above the outstanding balance or refundable net received. Require an agreed total, validate a unique idempotency key, and return the updated Order. Payment records are `{id,amount,method,time,actorId,reference}`. Outstanding = agreed price minus signed payment sum.
+Store positive `amount` values with `kind` set to Payment or Refund. The interface subtracts refunds when calculating receipts and balances. Accept Cash, Card or Bank Transfer. Reject payments above the outstanding balance and refunds above the net received. Closed orders permit refunds only. Require an agreed total, validate a unique idempotency key and return the updated Order. Payment records use `{id,kind,amount,method,time,actorId,reference}`.
 
 `GET /reports`, senior only: `{orders:[Order], receipts:[PaymentWithOrderId], fabrics:[FabricWithBalances]}`. The UI calculates active jobs, overdue jobs, upcoming scheduled fittings, outstanding balances, net receipts, and low-stock fabrics from these records. A production API can later return aggregated summaries while retaining the same displayed meanings.
 
 ## MySQL Mapping And Transactions
 
-Suggested tables: `customers`, `accounts`, `orders`, `designs`, `fabrics`, `order_fabric_lines`, `stock_movements`, `measurement_revisions`, `measurement_values`, `payments`, `fittings`, `order_history`, and `tracking_links`. Keep foreign keys and account references after deactivation.
+Map the agreed twelve logical tables at the Express boundary. The mock groups related records under each order. Nested rows inherit the parent order ID. IDs stay strings. The API may use an order reference to resolve a route while the database keeps its separate order primary key.
 
-Example mappings: `orders.customer_id -> customerId`, `expected_date -> expectedDate`, `created_by -> createdBy`, `order_fabric_lines.price_per_metre -> pricePerMetre`, `stock_movements.physical_change -> physicalChange`. Use explicit SQL aliases or readable mapper functions; do not leak raw SQL column names to components.
+| Logical Table | Mapping Into React |
+| --- | --- |
+| `user_accounts` | `account_id → id`, `customer_id → customerId` (unique when present), `is_active → active`. Only customer logins link to contacts. Keep `password_hash` on the server. |
+| `customers` | `customer_id → id`, name, phone, email, `created_at → createdAt`. |
+| `designs` | `design_id → id`, name, description, `is_active` maps to published and unarchived. |
+| `orders` | `order_reference → id` in this demo. Map `customer_id,design_id,created_by_account_id,assigned_account_id` to `customerId,designId,createdBy,assignedTo`. Map `order_type,channel,intake_method,notes` to `type,source,intakeMethod,instructions`. Preserve garment and status. Map `expected_completion_date,agreed_total,currency_code,created_at,collected_at` to `expectedDate,price,currencyCode,createdAt,collectedAt`. |
+| `measurements` | Group named rows by order and `revision_no → revisionNo`. Use `measure_name` keys and positive `value_cm` values in each snapshot. Preserve unique database measurement IDs per row. |
+| `fittings` | `fitting_id → id`, split `scheduled_at` into date and time, `attended_at → attendedAt`, outcome, `feedback → notes`. |
+| `order_events` | `event_id → id`, `event_type → action`, `occurred_at → time`, `from_status,to_status,prior_date,new_date → fromStatus,toStatus,priorDate,newDate` and note. |
+| `fabrics` | `fabric_id → id`, name, material, inverse `is_active → archived`, `price_per_m → price`, `reorder_level_m → threshold`. |
+| `order_fabric_lines` | `line_id → id`, `fabric_id → fabricId`, `quantity_m → quantity`, `unit_price_per_m → pricePerMetre`. Reconstruct reserved and consumed flags from linked movements. |
+| `stock_movements` | `movement_id → id`, `line_id → lineId`, `fabric_id → fabricId`, `movement_type → kind`, `occurred_at → time`, `on_hand_delta_m,reserved_delta_m → physicalChange,reservationChange` and reason. A linked line must refer to the same fabric. |
+| `payments` | `payment_id → id`, `entry_type → kind`, amount, method, `receipt_reference → reference`, `paid_at → time`. |
+| `tracking_links` | The mock exposes the current link on the order. Map `tracking_link_id,issued_at,expires_at,revoked_at` to `trackingId,trackingIssuedAt,trackingExpires,trackingRevokedAt`. In production store only the unique token hash and support multiple issues per order. |
+
+Use `recorded_by_account_id → actorId` for all recorded actions and `recorded_at → time` for measurement snapshots. Convert status labels to stable snake_case codes at the API boundary. Local catalog artwork, display categories, contact notes, demo passwords, account change history, request keys and copyable demo tokens are client or mock details. They do not define extra tables in the logical model.
 
 Use `DECIMAL(12,2)` for money and `DECIMAL(10,2)` for metres and measurements. mysql2 may return DECIMAL as strings: validate and convert in the server DTO mapper, or use decimal-safe arithmetic on the server and serialize the agreed numeric JSON shape. Use UTC timestamps plus an explicit shop timezone for calendar presentation.
 

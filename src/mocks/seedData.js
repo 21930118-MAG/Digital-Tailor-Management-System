@@ -1,7 +1,8 @@
+import { calendarDay } from "../utils/formatters.js";
 const relativeDate = (days) => {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+  return calendarDay(d);
 };
 export function createSeedData() {
   const customers = [
@@ -164,7 +165,7 @@ export function createSeedData() {
     ["AT-1004", "c1", "Repair Or Alteration", "Ready For Collection", 35, -1],
     ["AT-1005", "c2", "Custom Tailoring", "Queued", 150, -3],
     ["AT-1006", "c3", "Custom Tailoring", "Draft", null, null],
-    ["AT-1007", "c1", "Fabric Sale", "Ready For Collection", 60, 1],
+    ["AT-1007", "c1", "Fabric Sale", "Ready For Collection", 60, null],
   ];
   const orders = definitions.map(
     ([id, customerId, type, status, price, days], i) => ({
@@ -175,23 +176,50 @@ export function createSeedData() {
       status,
       price,
       expectedDate: days == null ? null : relativeDate(days),
-      source: i % 2 ? "In Store" : "Web",
-      createdBy: i % 2 ? "a2" : "a1",
+      source: i % 2 || customerId === "c2" ? "In Store" : "Web",
+      createdBy:
+        i % 2 || customerId === "c2" ? "a2" : customerId === "c3" ? "a4" : "a1",
+      assignedTo: i === 4 ? "a3" : i === 6 ? null : "a2",
+      currencyCode: "USD",
+      collectedAt: null,
       createdAt: relativeDate(-8 + i),
-      trackingToken: "private-" + id.toLowerCase() + "-7f9c",
+      trackingToken: i === 0 ? "private-at-1001-7f9c" : crypto.randomUUID(),
+      trackingId: "link-" + id,
+      trackingIssuedAt: relativeDate(-8 + i),
       history: [
         {
           id: "h" + i,
           action: "Order Created",
           note: "Recorded in the studio demo.",
-          actorId: i % 2 ? "a2" : "a1",
+          actorId:
+            i % 2 || customerId === "c2"
+              ? "a2"
+              : customerId === "c3"
+                ? "a4"
+                : "a1",
           time: new Date(relativeDate(-8 + i) + "T10:00:00").toISOString(),
         },
       ],
     }),
   );
+  for (const o of orders) {
+    if (o.type !== "Custom Tailoring") {
+      o.measurements = [];
+      o.designId = null;
+    } else {
+      o.measurements[0].id = "m-" + o.id;
+      o.measurements[0].revisionNo = 1;
+    }
+  }
+  orders[1].garment = "Wool Coat";
+  orders[3].garment = "Trousers";
+  orders[3].instructions = "Shorten both hems by 2 cm.";
+  orders[6].garment = "Fabric Collection";
+  orders[6].intakeMethod = "Shop Collection";
+  orders[6].instructions = "Collect and pay at the studio.";
   orders[0].fabricLines = [
     {
+      id: "line1",
       fabricId: "f2",
       quantity: 3,
       pricePerMetre: 48,
@@ -202,6 +230,7 @@ export function createSeedData() {
   orders[0].payments = [
     {
       id: "p1",
+      kind: "Payment",
       amount: 60,
       method: "Cash",
       time: new Date().toISOString(),
@@ -218,6 +247,8 @@ export function createSeedData() {
       date: relativeDate(-1),
       time: "14:00",
       outcome: "Adjustments Required",
+      attendedAt: relativeDate(-1) + "T14:00:00",
+      recordedAt: relativeDate(-1) + "T14:30:00",
       notes: "Take in the waist by 2 cm.",
       actorId: "a2",
     },
@@ -233,15 +264,26 @@ export function createSeedData() {
   orders[3].payments = [
     {
       id: "p2",
-      amount: 10,
+      kind: "Payment",
+      amount: 15,
       method: "Cash",
       time: new Date().toISOString(),
       actorId: "a3",
       reference: "RCPT-002",
     },
+    {
+      id: "p3",
+      kind: "Refund",
+      amount: 5,
+      method: "Cash",
+      time: new Date().toISOString(),
+      actorId: "a3",
+      reference: "REF-001",
+    },
   ];
   orders[6].fabricLines = [
     {
+      id: "line2",
       fabricId: "f1",
       quantity: 2.5,
       pricePerMetre: 24,
@@ -251,6 +293,8 @@ export function createSeedData() {
   ];
   const movements = fabrics.map((f, i) => ({
     id: "open" + i,
+    kind: "Opening Stock",
+    lineId: null,
     fabricId: f.id,
     physicalChange: [24, 18, 2.5, 30][i],
     reservationChange: 0,
@@ -261,6 +305,8 @@ export function createSeedData() {
   movements.push(
     {
       id: "reserve1",
+      kind: "Order Confirmation",
+      lineId: "line1",
       fabricId: "f2",
       physicalChange: 0,
       reservationChange: 3,
@@ -271,6 +317,8 @@ export function createSeedData() {
     },
     {
       id: "reserve2",
+      kind: "Order Confirmation",
+      lineId: "line2",
       fabricId: "f1",
       physicalChange: 0,
       reservationChange: 2.5,
@@ -281,10 +329,10 @@ export function createSeedData() {
     },
   );
   return {
-    version: 1,
-    customers,
+    version: 2,
+    customers: customers.map((c) => ({ ...c, createdAt: relativeDate(-30) })),
     accounts,
-    fabrics,
+    fabrics: fabrics.map((f) => ({ ...f, archived: false })),
     designs,
     orders,
     movements,

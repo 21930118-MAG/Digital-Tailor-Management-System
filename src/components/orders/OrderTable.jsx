@@ -39,7 +39,9 @@ export default function OrderTable({ orders, staff = false }) {
                 <Badge>{o.status}</Badge>
               </td>
               <td>
-                {date(o.expectedDate)}
+                {o.type === "Fabric Sale"
+                  ? "Shop Collection"
+                  : date(o.expectedDate)}
                 {o.expectedDate &&
                   o.expectedDate < today() &&
                   !["Cancelled", "Collected"].includes(o.status) && (

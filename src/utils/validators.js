@@ -20,3 +20,10 @@ export function email(value) {
     throw new Error("Enter a valid email address.");
   return value.toLowerCase().trim();
 }
+export function validDay(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(value);
+  return (
+    Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value
+  );
+}

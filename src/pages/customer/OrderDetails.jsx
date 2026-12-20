@@ -14,9 +14,22 @@ import {
   Notice,
   ConfirmButton,
 } from "../../components/ui/Common.jsx";
-import { date, money, balance, today } from "../../utils/formatters.js";
+import {
+  date,
+  money,
+  balance,
+  today,
+  netPaid,
+  signedAmount,
+} from "../../utils/formatters.js";
 import { buildTrackingLink } from "../../utils/trackingLinks.js";
-import { allowedTransitions, nextAction } from "../../utils/orderRules.js";
+import {
+  allowedTransitions,
+  nextAction,
+  canApprove,
+  canSchedule,
+  isClosed,
+} from "../../utils/orderRules.js";
 function MeasurementHistory({ order }) {
   return (
     <>
@@ -59,6 +72,7 @@ function MeasurementHistory({ order }) {
   );
 }
 function FittingPanel({ order, staff, reload }) {
+  const [outcome, setOutcome] = useState("Adjustments Required");
   const scheduled = order.fittings.filter((f) => f.outcome === "Scheduled");
   return (
     <>
@@ -77,33 +91,39 @@ function FittingPanel({ order, staff, reload }) {
           <p>{f.notes}</p>
         </div>
       ))}
-      {staff && (
+      {staff && canSchedule(order) && (
         <>
-          <hr />
-          <h3>Schedule A Fitting</h3>
-          <ActionForm
-            label="Schedule Fitting"
-            onSubmit={(v) => orderService.fitting({ orderId: order.id, ...v })}
-            onSuccess={reload}
-          >
-            <div className="form-grid">
-              <Field
-                label="Appointment Date"
-                name="date"
-                type="date"
-                min={today()}
-                required
-              />
-              <Field
-                label="Appointment Time"
-                name="time"
-                type="time"
-                required
-              />
-            </div>
-            <Field label="Visit Notes" name="notes" type="textarea" />
-          </ActionForm>
-          {scheduled.length > 0 && (
+          {!scheduled.length && (
+            <>
+              <hr />
+              <h3>Schedule A Fitting</h3>
+              <ActionForm
+                label="Schedule Fitting"
+                onSubmit={(v) =>
+                  orderService.fitting({ orderId: order.id, ...v })
+                }
+                onSuccess={reload}
+              >
+                <div className="form-grid">
+                  <Field
+                    label="Appointment Date"
+                    name="date"
+                    type="date"
+                    min={today()}
+                    required
+                  />
+                  <Field
+                    label="Appointment Time"
+                    name="time"
+                    type="time"
+                    required
+                  />
+                </div>
+                <Field label="Visit Notes" name="notes" type="textarea" />
+              </ActionForm>
+            </>
+          )}
+          {scheduled.length > 0 && order.status === "Ready For Fitting" && (
             <>
               <hr />
               <h3>Record Customer Feedback</h3>
@@ -125,17 +145,19 @@ function FittingPanel({ order, staff, reload }) {
                 <Field
                   label="Customer Decision"
                   name="outcome"
-                  options={["Adjustments Required", "Approved"]}
+                  value={outcome}
+                  onChange={(e) => setOutcome(e.target.value)}
+                  options={["Adjustments Required", "Approved", "No Show"]}
                 />
                 <Field
                   label="Customer Feedback"
                   name="notes"
                   type="textarea"
-                  required
+                  required={outcome !== "No Show"}
                 />
                 <p className="muted">
-                  The job must be Ready For Fitting. Customer approval is
-                  recorded here; the senior confirms final readiness separately.
+                  A missed visit leaves the job ready for another fitting. Only
+                  the senior can release the completed garment.
                 </p>
               </ActionForm>
             </>
@@ -158,9 +180,7 @@ function PaymentPanel({ order, senior, reload }) {
         </div>
         <div>
           <small>Net Received</small>
-          <strong>
-            {money(order.payments.reduce((s, p) => s + p.amount, 0))}
-          </strong>
+          <strong>{money(netPaid(order.payments))}</strong>
         </div>
         <div>
           <small>Outstanding</small>
@@ -186,13 +206,13 @@ function PaymentPanel({ order, senior, reload }) {
             {order.payments.map((p) => (
               <tr key={p.id}>
                 <td>
-                  {p.amount < 0 ? "Refund" : "Payment"}
+                  {p.kind}
                   <small>
                     {order.staff.find((s) => s.id === p.actorId)?.name ||
                       p.actorId}
                   </small>
                 </td>
-                <td>{money(p.amount)}</td>
+                <td>{money(signedAmount(p))}</td>
                 <td>{p.method}</td>
                 <td>
                   {p.reference || "No Reference"}
@@ -204,45 +224,47 @@ function PaymentPanel({ order, senior, reload }) {
         </table>
       </div>
       {!order.payments.length && <p>No payments recorded.</p>}
-      {senior && (
-        <>
-          <hr />
-          <h3>Record A Transaction</h3>
-          <ActionForm
-            label="Record Transaction"
-            onSubmit={(v) =>
-              paymentService.record({
-                orderId: order.id,
-                ...v,
-                idempotencyKey: crypto.randomUUID(),
-              })
-            }
-            onSuccess={reload}
-          >
-            <div className="form-grid">
-              <Field
-                label="Transaction Type"
-                name="kind"
-                options={["Payment", "Refund"]}
-              />
-              <Field
-                label="Amount (USD)"
-                name="amount"
-                type="number"
-                min="0.01"
-                step="0.01"
-                required
-              />
-              <Field
-                label="Payment Method"
-                name="method"
-                options={["Cash", "Card", "Bank Transfer"]}
-              />
-              <Field label="Receipt Reference" name="reference" />
-            </div>
-          </ActionForm>
-        </>
-      )}
+      {senior &&
+        order.price != null &&
+        (!isClosed(order) || netPaid(order.payments) > 0) && (
+          <>
+            <hr />
+            <h3>Record A Transaction</h3>
+            <ActionForm
+              label="Record Transaction"
+              onSubmit={(v) =>
+                paymentService.record({
+                  orderId: order.id,
+                  ...v,
+                  idempotencyKey: crypto.randomUUID(),
+                })
+              }
+              onSuccess={reload}
+            >
+              <div className="form-grid">
+                <Field
+                  label="Transaction Type"
+                  name="kind"
+                  options={isClosed(order) ? ["Refund"] : ["Payment", "Refund"]}
+                />
+                <Field
+                  label="Amount (USD)"
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+                <Field
+                  label="Payment Method"
+                  name="method"
+                  options={["Cash", "Card", "Bank Transfer"]}
+                />
+                <Field label="Receipt Reference" name="reference" />
+              </div>
+            </ActionForm>
+          </>
+        )}
     </>
   );
 }
@@ -259,12 +281,20 @@ export default function OrderDetails({ staff = false }) {
     [receipt, setReceipt] = useState(false);
   const senior = staff && account.role === "senior";
   const targets = order ? allowedTransitions(order, account.role) : [];
-  const active = order && !["Collected", "Cancelled"].includes(order.status);
+  const active = order && !isClosed(order);
+  const stages = targets.filter((x) => !["On Hold", "Cancelled"].includes(x));
+  const trackable =
+    order && !order.trackingRevoked && order.trackingExpires >= today();
   const options =
     order?.staff
       .filter((s) => s.active)
       .map((s) => ({ value: s.id, label: s.name })) || [];
-  const tabs = ["Overview", "Measurements", "Fittings", "Payments", "History"];
+  const tabs = [
+    "Overview",
+    ...(order?.type === "Fabric Sale" ? [] : ["Measurements", "Fittings"]),
+    "Payments",
+    "History",
+  ];
   return (
     <div className={staff ? "" : "page-container"}>
       <Link className="back-link" to={staff ? "/staff/orders" : "/my-orders"}>
@@ -285,7 +315,7 @@ export default function OrderDetails({ staff = false }) {
               }
             >
               <div className="actions">
-                {staff && (
+                {staff && trackable && (
                   <button
                     className="button secondary"
                     onClick={async () => {
@@ -315,7 +345,7 @@ export default function OrderDetails({ staff = false }) {
                 </button>
               </div>
             </PageHeading>
-            {notice && (
+            {notice && trackable && (
               <Notice>
                 {notice}{" "}
                 <a href={buildTrackingLink(order.trackingToken)}>
@@ -331,7 +361,9 @@ export default function OrderDetails({ staff = false }) {
                   {order.type} · {order.status}
                 </p>
                 <p>Customer: {order.customer?.name}</p>
-                <p>Expected completion: {date(order.expectedDate)}</p>
+                {order.type !== "Fabric Sale" && (
+                  <p>Expected completion: {date(order.expectedDate)}</p>
+                )}
                 <p>
                   Agreed total:{" "}
                   {order.price == null ? "Pending Review" : money(order.price)}{" "}
@@ -340,8 +372,14 @@ export default function OrderDetails({ staff = false }) {
                 </p>
                 <p>
                   Payment transactions: {order.payments.length} · Net received:{" "}
-                  {money(order.payments.reduce((s, p) => s + p.amount, 0))}
+                  {money(netPaid(order.payments))}
                 </p>
+                {order.collectedAt && (
+                  <p>
+                    Collected on{" "}
+                    {new Date(order.collectedAt).toLocaleString("en-GB")}
+                  </p>
+                )}
                 <button
                   className="button secondary"
                   onClick={() => window.print()}
@@ -404,21 +442,28 @@ export default function OrderDetails({ staff = false }) {
                             <small>{order.customer?.email}</small>
                           </dd>
                         </div>
-                        <div>
-                          <dt>Assigned Tailor</dt>
-                          <dd>
-                            {order.staff.find((s) => s.id === order.assignedTo)
-                              ?.name || "Awaiting Assignment"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Garment Intake</dt>
-                          <dd>{order.intakeMethod}</dd>
-                        </div>
-                        <div>
-                          <dt>Design</dt>
-                          <dd>{order.design?.name || "Personal Request"}</dd>
-                        </div>
+                        {order.type !== "Fabric Sale" && (
+                          <>
+                            <div>
+                              <dt>Assigned Tailor</dt>
+                              <dd>
+                                {order.staff.find(
+                                  (s) => s.id === order.assignedTo,
+                                )?.name || "Awaiting Assignment"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Garment Intake</dt>
+                              <dd>{order.intakeMethod}</dd>
+                            </div>
+                            <div>
+                              <dt>Design</dt>
+                              <dd>
+                                {order.design?.name || "Personal Request"}
+                              </dd>
+                            </div>
+                          </>
+                        )}
                         <div>
                           <dt>Request Date</dt>
                           <dd>{date(order.createdAt)}</dd>
@@ -427,8 +472,8 @@ export default function OrderDetails({ staff = false }) {
                       <hr />
                       <h3>Fabric Requirements</h3>
                       {order.fabricLines.length ? (
-                        order.fabricLines.map((line, i) => (
-                          <div className="fabric-line" key={i}>
+                        order.fabricLines.map((line) => (
+                          <div className="fabric-line" key={line.id}>
                             <Scissors size={19} />
                             <div>
                               <strong>
@@ -442,6 +487,18 @@ export default function OrderDetails({ staff = false }) {
                                 {line.quantity} m · {money(line.pricePerMetre)}{" "}
                                 / m at order time
                               </small>
+                              {staff &&
+                                active &&
+                                !line.reserved &&
+                                !line.consumed &&
+                                order.fabrics.find(
+                                  (f) => f.id === line.fabricId,
+                                )?.available < line.quantity && (
+                                  <small role="alert">
+                                    Insufficient stock. Restock before approval
+                                    or place this request on hold.
+                                  </small>
+                                )}
                             </div>
                             <Badge>
                               {line.consumed
@@ -543,16 +600,22 @@ export default function OrderDetails({ staff = false }) {
                           .map((h) => (
                             <li key={h.id}>
                               <strong>{h.action}</strong>
-                              <p>{h.note}</p>
+                              {h.fromStatus && (
+                                <p>
+                                  {h.fromStatus} → {h.toStatus}
+                                </p>
+                              )}
+                              {h.note !== h.toStatus && <p>{h.note}</p>}
                               <small>
                                 {date(h.time)} ·{" "}
                                 {new Date(h.time).toLocaleTimeString([], {
                                   hour: "2-digit",
                                   minute: "2-digit",
                                 })}{" "}
-                                ·{" "}
-                                {order.staff.find((s) => s.id === h.actorId)
-                                  ?.name || "Customer"}
+                                {staff &&
+                                  " · " +
+                                    (order.staff.find((s) => s.id === h.actorId)
+                                      ?.name || "Customer")}
                               </small>
                             </li>
                           ))}
@@ -566,14 +629,18 @@ export default function OrderDetails({ staff = false }) {
                   <div className="eyebrow">THE NEXT CHAPTER</div>
                   <h3>{order.status}</h3>
                   <p>{nextAction(order)}</p>
-                  <div className="date-card">
-                    <small>Expected Completion</small>
-                    <strong>{date(order.expectedDate)}</strong>
-                  </div>
-                  <small className="muted">
-                    Dates are manually agreed by the senior tailor.
-                  </small>
-                  {!staff && (
+                  {order.type !== "Fabric Sale" && (
+                    <>
+                      <div className="date-card">
+                        <small>Expected Completion</small>
+                        <strong>{date(order.expectedDate)}</strong>
+                      </div>
+                      <small className="muted">
+                        Dates are manually agreed by the senior tailor.
+                      </small>
+                    </>
+                  )}
+                  {!staff && trackable && (
                     <Link
                       className="text-link"
                       to={"/track/" + order.trackingToken}
@@ -585,7 +652,7 @@ export default function OrderDetails({ staff = false }) {
                 {staff && targets.length > 0 && (
                   <div className="panel">
                     <h3>Update Progress</h3>
-                    {targets.some((x) => x !== "Cancelled") && (
+                    {stages.length > 0 && (
                       <ActionForm
                         label="Save Progress"
                         onSubmit={(v) =>
@@ -596,18 +663,37 @@ export default function OrderDetails({ staff = false }) {
                         <Field
                           label="Next Stage"
                           name="status"
-                          options={targets.filter((x) => x !== "Cancelled")}
+                          options={stages}
                         />
                       </ActionForm>
+                    )}
+                    {targets.includes("On Hold") && (
+                      <ConfirmButton
+                        title="Place This Order On Hold"
+                        message="The order will keep its current reservations. Resume it at this stage when the issue is resolved."
+                        reasonLabel="Hold Reason"
+                        onConfirm={(reason) =>
+                          orderService.transition({
+                            orderId,
+                            status: "On Hold",
+                            reason,
+                          })
+                        }
+                        onDone={reload}
+                      >
+                        Place On Hold
+                      </ConfirmButton>
                     )}
                     {targets.includes("Cancelled") && (
                       <ConfirmButton
                         title="Cancel This Order"
                         message="Unused fabric reservations will be released. Consumed fabric and payment records will be retained."
-                        onConfirm={() =>
+                        reasonLabel="Cancellation Reason"
+                        onConfirm={(reason) =>
                           orderService.transition({
                             orderId,
                             status: "Cancelled",
+                            reason,
                           })
                         }
                         onDone={reload}
@@ -630,84 +716,80 @@ export default function OrderDetails({ staff = false }) {
                       )}
                   </div>
                 )}
-                {senior &&
-                  ["Draft", "Submitted", "Garment Received"].includes(
-                    order.status,
-                  ) &&
-                  order.type !== "Fabric Sale" && (
-                    <div className="panel">
-                      <h3>Approve This Request</h3>
-                      <ActionForm
-                        label="Approve & Queue"
-                        onSubmit={(v) =>
-                          orderService.approve({ orderId, ...v })
-                        }
-                        onSuccess={reload}
-                      >
-                        <Field
-                          label="Agreed Price (USD)"
-                          name="price"
-                          type="number"
-                          min="0.01"
-                          step="0.01"
-                          required
-                        />
-                        <Field
-                          label="Expected Completion Date"
-                          name="expectedDate"
-                          type="date"
-                          min={today()}
-                          required
-                        />
-                        <Field
-                          label="Assign Tailor"
-                          name="assignedTo"
-                          options={options}
-                          defaultValue={order.assignedTo || "a2"}
-                        />
-                      </ActionForm>
-                    </div>
-                  )}
-                {senior && active && order.expectedDate && (
+                {senior && canApprove(order) && (
                   <div className="panel">
-                    <h3>Revise The Agreement</h3>
+                    <h3>Approve This Request</h3>
                     <ActionForm
-                      label="Save Agreement Revision"
-                      onSubmit={(v) => orderService.revise({ orderId, ...v })}
+                      label="Approve & Queue"
+                      onSubmit={(v) => orderService.approve({ orderId, ...v })}
                       onSuccess={reload}
                     >
-                      <Field
-                        label="Expected Completion Date"
-                        name="expectedDate"
-                        type="date"
-                        min={today()}
-                        defaultValue={order.expectedDate}
-                        required
-                      />
                       <Field
                         label="Agreed Price (USD)"
                         name="price"
                         type="number"
                         min="0.01"
                         step="0.01"
-                        defaultValue={order.price}
                         required
                       />
                       <Field
-                        label="Assigned Tailor"
+                        label="Expected Completion Date"
+                        name="expectedDate"
+                        type="date"
+                        min={today()}
+                        required
+                      />
+                      <Field
+                        label="Assign Tailor"
                         name="assignedTo"
                         options={options}
-                        defaultValue={order.assignedTo}
-                      />
-                      <Field
-                        label="Revision Reason"
-                        name="reason"
-                        type="textarea"
-                        required
+                        defaultValue={order.assignedTo || "a2"}
                       />
                     </ActionForm>
                   </div>
                 )}
+                {senior &&
+                  active &&
+                  order.expectedDate &&
+                  order.type !== "Fabric Sale" && (
+                    <div className="panel">
+                      <h3>Revise The Agreement</h3>
+                      <ActionForm
+                        label="Save Agreement Revision"
+                        onSubmit={(v) => orderService.revise({ orderId, ...v })}
+                        onSuccess={reload}
+                      >
+                        <Field
+                          label="Expected Completion Date"
+                          name="expectedDate"
+                          type="date"
+                          defaultValue={order.expectedDate}
+                          required
+                        />
+                        <Field
+                          label="Agreed Price (USD)"
+                          name="price"
+                          type="number"
+                          min="0.01"
+                          step="0.01"
+                          defaultValue={order.price}
+                          required
+                        />
+                        <Field
+                          label="Assigned Tailor"
+                          name="assignedTo"
+                          options={options}
+                          defaultValue={order.assignedTo}
+                        />
+                        <Field
+                          label="Revision Reason"
+                          name="reason"
+                          type="textarea"
+                          required
+                        />
+                      </ActionForm>
+                    </div>
+                  )}
                 {senior && !order.trackingRevoked && (
                   <div className="panel">
                     <h3>Private Tracking</h3>

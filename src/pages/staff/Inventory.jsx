@@ -109,7 +109,11 @@ export default function Inventory() {
                     <ActionForm
                       label="Record Movement"
                       onSubmit={(v) =>
-                        inventoryService.record({ ...v, fabricId })
+                        inventoryService.record({
+                          ...v,
+                          fabricId,
+                          idempotencyKey: crypto.randomUUID(),
+                        })
                       }
                       onSuccess={reload}
                     >
@@ -149,10 +153,49 @@ export default function Inventory() {
                     <ActionForm
                       label="Save Fabric Settings"
                       onSubmit={(v) =>
-                        inventoryService.settings({ ...v, fabricId })
+                        inventoryService.settings({
+                          ...v,
+                          fabricId,
+                          archived: v.visibility === "Archived",
+                        })
                       }
                       onSuccess={reload}
                     >
+                      <Field
+                        label="Catalog Status"
+                        name="visibility"
+                        options={["Published", "Archived"]}
+                        defaultValue={
+                          fabric.archived ? "Archived" : "Published"
+                        }
+                      />
+                      <Field
+                        label="Fabric Name"
+                        name="name"
+                        defaultValue={fabric.name}
+                        required
+                      />
+                      <div className="form-grid">
+                        <Field
+                          label="Material"
+                          name="material"
+                          defaultValue={fabric.material}
+                          required
+                        />
+                        <Field
+                          label="Colour"
+                          name="color"
+                          defaultValue={fabric.color}
+                          required
+                        />
+                      </div>
+                      <Field
+                        label="Description"
+                        name="description"
+                        defaultValue={fabric.description}
+                        type="textarea"
+                        required
+                      />
                       <Field
                         label="Price Per Metre (USD)"
                         name="price"
@@ -231,9 +274,11 @@ export default function Inventory() {
                         <td>{f.threshold} m</td>
                         <td>
                           <Badge>
-                            {f.available <= f.threshold
-                              ? "Low Stock"
-                              : "In Stock"}
+                            {f.archived
+                              ? "Archived"
+                              : f.available <= f.threshold
+                                ? "Low Stock"
+                                : "In Stock"}
                           </Badge>
                         </td>
                       </tr>

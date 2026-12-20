@@ -54,13 +54,7 @@ export default function AuthPage({ register = false }) {
                 autoComplete="name"
                 required
               />
-              <Field
-                label="Phone"
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                required
-              />
+              <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
             </>
           )}
           <Field
@@ -81,7 +75,7 @@ export default function AuthPage({ register = false }) {
         </ActionForm>
         <p className="auth-switch">
           {register ? "Already part of the studio?" : "New to The Good Fit?"}{" "}
-          <Link to={register ? "/login" : "/register"}>
+          <Link to={register ? "/login" : "/register"} state={location.state}>
             {register ? "Sign In" : "Create An Account"}
           </Link>
         </p>

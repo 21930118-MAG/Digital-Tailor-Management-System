@@ -17,13 +17,20 @@ export function CartProvider({ children }) {
   function add(fabric, quantity) {
     const n = positive(quantity, "Metres");
     const existing = items.find((x) => x.fabricId === fabric.id);
-    if (n + (existing?.quantity || 0) > fabric.available)
+    if (
+      Math.round((n + (existing?.quantity || 0)) * 100) / 100 >
+      fabric.available
+    )
       throw new Error("This quantity exceeds available stock.");
     save(
       existing
         ? items.map((x) =>
             x.fabricId === fabric.id
-              ? { ...x, quantity: Math.round((x.quantity + n) * 100) / 100 }
+              ? {
+                  ...x,
+                  pricePerMetre: fabric.price,
+                  quantity: Math.round((x.quantity + n) * 100) / 100,
+                }
               : x,
           )
         : [

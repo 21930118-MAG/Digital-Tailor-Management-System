@@ -5,6 +5,11 @@ export function createSafeStorage(
 ) {
   const memory = new Map();
   let memoryOnly = false;
+  const listeners = new Set();
+  function useMemory() {
+    memoryOnly = true;
+    for (const notify of listeners) notify();
+  }
   function persistent() {
     const backend = getBrowserStorage();
     if (!backend) throw new Error("Browser storage is unavailable.");
@@ -19,7 +24,7 @@ export function createSafeStorage(
           else memory.set(key, value);
           return value;
         } catch {
-          memoryOnly = true;
+          useMemory();
         }
       }
       return memory.get(key) ?? null;
@@ -30,7 +35,7 @@ export function createSafeStorage(
         try {
           persistent().setItem(key, String(value));
         } catch {
-          memoryOnly = true;
+          useMemory();
         }
       }
     },
@@ -40,11 +45,15 @@ export function createSafeStorage(
         try {
           persistent().removeItem(key);
         } catch {
-          memoryOnly = true;
+          useMemory();
         }
       }
     },
     isMemoryOnly: () => memoryOnly,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
   };
 }
 export const storage = createSafeStorage();

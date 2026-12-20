@@ -242,7 +242,7 @@
     "title": "Studio Reports",
     "role": "Senior Tailor / Admin",
     "route": "/staff/reports",
-    "action": "Review summaries derived from stored transactions."
+    "action": "Filter orders and receipts by period, service, source or stage."
   },
   {
     "file": "36-staff-management.png",
@@ -256,7 +256,7 @@
     "title": "Counter Fabric Sale",
     "role": "Senior Tailor / Admin",
     "route": "/staff/orders/new",
-    "action": "Record an in-store fabric purchase against shared inventory."
+    "action": "Take $20 for 1.25 m of cotton and record handover in one step."
   },
   {
     "file": "38-tracking-entry.png",

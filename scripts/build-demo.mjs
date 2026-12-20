@@ -33,7 +33,8 @@ html = html.replace(
   "</html>",
   `<!-- Embedded Font Licenses\n${licenses.join("\n\n").replaceAll("--", "- -")}\n-->\n</html>`,
 );
-const output = path.join(root, "Digital-Tailor-Demo.html");
+const output = path.join(root, "presentation", "Digital-Tailor-Demo.html");
+await fs.mkdir(path.dirname(output), { recursive: true });
 await fs.writeFile(output, html);
 console.log(
   `Portable demo: ${output} (${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} MB). Copy this one file and double-click it.`,

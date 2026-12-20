@@ -13,7 +13,8 @@ import {
   DataState,
   Notice,
 } from "../../components/ui/Common.jsx";
-import { money } from "../../utils/formatters.js";
+import { money, lineTotal } from "../../utils/formatters.js";
+const measures = ["Chest", "Waist", "Shoulder", "Sleeve", "Length"];
 export default function RequestOrder({ staff = false }) {
   const { account } = useAuth(),
     [params] = useSearchParams(),
@@ -24,6 +25,12 @@ export default function RequestOrder({ staff = false }) {
         : "Custom Tailoring",
     ),
     [newContact, setNewContact] = useState(false),
+    [customerId, setCustomerId] = useState(""),
+    [fabricId, setFabricId] = useState(""),
+    [quantity, setQuantity] = useState("2.5"),
+    [handover, setHandover] = useState(false),
+    [copied, setCopied] = useState(null),
+    [requestKey] = useState(() => crypto.randomUUID()),
     [created, setCreated] = useState(null);
   const { data, error } = useData(
     async () => ({
@@ -32,6 +39,11 @@ export default function RequestOrder({ staff = false }) {
     }),
     [staff],
   );
+  const fabric = data?.catalog.fabrics.find((f) => f.id === fabricId);
+  const priorOrders =
+    data?.customers
+      .find((c) => c.id === customerId)
+      ?.orders.filter((o) => o.measurements.length) || [];
   return (
     <div className={staff ? "" : "page-container"}>
       <PageHeading
@@ -72,15 +84,21 @@ export default function RequestOrder({ staff = false }) {
         <div className="panel confirmation">
           <div className="eyebrow">A NEW CHAPTER</div>
           <h2>
-            {staff && account.role === "helper"
-              ? "Your Intake Draft Is Saved."
-              : "Your Request Is With The Studio."}
+            {created.status === "Collected"
+              ? "Counter Sale Complete."
+              : created.status === "Awaiting Garment"
+                ? "Awaiting Garment"
+                : created.status === "Draft"
+                  ? "Your Intake Draft Is Saved."
+                  : "Your Request Is With The Studio."}
           </h2>
           <p>
             Reference <strong>{created.id}</strong>.{" "}
-            {created.type === "Fabric Sale"
-              ? "Fabric is reserved for collection."
-              : "The agreed price and expected completion date will be set by the senior tailor after review."}
+            {created.status === "Collected"
+              ? `${money(created.price)} paid. Fabric handed over.`
+              : created.type === "Fabric Sale"
+                ? "Fabric is reserved for collection."
+                : "The agreed price and expected completion date will be set by the senior tailor after review."}
           </p>
           <Link
             className="button"
@@ -88,6 +106,11 @@ export default function RequestOrder({ staff = false }) {
           >
             View Order Details
           </Link>
+          <div>
+            <Link className="text-link" to={"/track/" + created.trackingToken}>
+              Open Private Tracking
+            </Link>
+          </div>
         </div>
       ) : (
         <DataState data={data} error={error}>
@@ -104,12 +127,20 @@ export default function RequestOrder({ staff = false }) {
                   }
                   onSubmit={async (values) => {
                     const measurements = Object.fromEntries(
-                      ["Chest", "Waist", "Shoulder", "Sleeve", "Length"]
+                      measures
                         .map((k) => [k, values["measurement" + k]])
                         .filter(([, v]) => v !== undefined),
                     );
                     const input = {
                       type,
+                      idempotencyKey: requestKey,
+                      handover:
+                        type === "Fabric Sale" && handover
+                          ? {
+                              method: values.method,
+                              reference: values.reference,
+                            }
+                          : undefined,
                       customerId: values.customerId,
                       designId: values.designId,
                       garment: values.garment,
@@ -151,7 +182,11 @@ export default function RequestOrder({ staff = false }) {
                         <button
                           type="button"
                           className={newContact ? "selected" : ""}
-                          onClick={() => setNewContact(true)}
+                          onClick={() => {
+                            setNewContact(true);
+                            setCustomerId("");
+                            setCopied(null);
+                          }}
                         >
                           New Contact
                         </button>
@@ -163,33 +198,33 @@ export default function RequestOrder({ staff = false }) {
                             label="Email Address"
                             name="email"
                             type="email"
-                            required
                           />
-                          <Field
-                            label="Phone"
-                            name="phone"
-                            type="tel"
-                            required
-                          />
+                          <Field label="Phone" name="phone" type="tel" />
                           <Field label="Contact Notes" name="contactNotes" />
                         </div>
                       ) : (
                         <Field
                           label="Choose Customer"
                           name="customerId"
+                          value={customerId}
+                          onChange={(e) => {
+                            setCustomerId(e.target.value);
+                            setCopied(null);
+                          }}
                           options={[
                             { value: "", label: "Select A Customer" },
                             ...data.customers.map((c) => ({
                               value: c.id,
-                              label: c.name + " · " + c.phone,
+                              label: c.name + " · " + (c.phone || c.email),
                             })),
                           ]}
                           required
                         />
                       )}
                       <p className="muted">
-                        Contact records are separate from accounts. Creating
-                        this contact does not create a login.
+                        {newContact &&
+                          "Enter a phone number or email address. "}
+                        Saving a contact does not create a login.
                       </p>
                       <hr />
                     </>
@@ -199,7 +234,11 @@ export default function RequestOrder({ staff = false }) {
                     label="Service Type"
                     name="type"
                     value={type}
-                    onChange={(e) => setType(e.target.value)}
+                    onChange={(e) => {
+                      setType(e.target.value);
+                      setHandover(false);
+                      setFabricId("");
+                    }}
                     options={[
                       "Custom Tailoring",
                       "Repair Or Alteration",
@@ -233,19 +272,45 @@ export default function RequestOrder({ staff = false }) {
                         Optional starting measurements. We can confirm them at
                         the studio.
                       </p>
-                      <div className="measurement-grid">
-                        {["Chest", "Waist", "Shoulder", "Sleeve", "Length"].map(
-                          (k) => (
-                            <Field
-                              key={k}
-                              label={k + " (cm)"}
-                              name={"measurement" + k}
-                              type="number"
-                              step="0.01"
-                              min="0.01"
-                            />
-                          ),
-                        )}
+                      {!!priorOrders.length && (
+                        <Field
+                          label="Copy Measurements From"
+                          name="copyFrom"
+                          value={copied?.id || ""}
+                          options={[
+                            {
+                              value: "",
+                              label: "Start With Blank Measurements",
+                            },
+                            ...priorOrders.map((o) => ({
+                              value: o.id,
+                              label: o.id + " · " + o.garment,
+                            })),
+                          ]}
+                          onChange={(e) =>
+                            setCopied(
+                              priorOrders.find((o) => o.id === e.target.value),
+                            )
+                          }
+                        />
+                      )}
+                      <div
+                        className="measurement-grid"
+                        key={customerId + "-" + (copied?.id || "new")}
+                      >
+                        {measures.map((k) => (
+                          <Field
+                            key={k}
+                            label={k + " (cm)"}
+                            name={"measurement" + k}
+                            defaultValue={
+                              copied?.measurements.at(-1)?.values[k] || ""
+                            }
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                          />
+                        ))}
                       </div>
                     </>
                   )}
@@ -281,6 +346,8 @@ export default function RequestOrder({ staff = false }) {
                         <Field
                           label="Fabric"
                           name="fabricId"
+                          value={fabricId}
+                          onChange={(e) => setFabricId(e.target.value)}
                           required={type === "Fabric Sale"}
                           options={[
                             {
@@ -302,10 +369,55 @@ export default function RequestOrder({ staff = false }) {
                           type="number"
                           min="0.01"
                           step="0.01"
-                          defaultValue="2.5"
+                          value={quantity}
+                          onChange={(e) => setQuantity(e.target.value)}
+                          disabled={!fabric}
                           required
                         />
                       </div>
+                      {fabric && Number(quantity) > fabric.available && (
+                        <Notice error>
+                          {type === "Fabric Sale"
+                            ? "Reduce the quantity to the available stock."
+                            : "The senior must review this shortage before approving the order."}
+                        </Notice>
+                      )}
+                      {type === "Fabric Sale" && (
+                        <>
+                          {fabric && Number(quantity) > 0 && (
+                            <h3>
+                              Sale Total ·{" "}
+                              {money(
+                                lineTotal({
+                                  quantity,
+                                  pricePerMetre: fabric.price,
+                                }),
+                              )}
+                            </h3>
+                          )}
+                          <label className="checkbox">
+                            <input
+                              type="checkbox"
+                              checked={handover}
+                              onChange={(e) => setHandover(e.target.checked)}
+                            />
+                            Record Full Payment And Hand Over Now
+                          </label>
+                          {handover && (
+                            <div className="form-grid">
+                              <Field
+                                label="Payment Method"
+                                name="method"
+                                options={["Cash", "Card", "Bank Transfer"]}
+                              />
+                              <Field
+                                label="Receipt Reference"
+                                name="reference"
+                              />
+                            </div>
+                          )}
+                        </>
+                      )}
                     </>
                   )}
                   {type !== "Fabric Sale" && (
@@ -323,28 +435,56 @@ export default function RequestOrder({ staff = false }) {
                   )}
                   <div className="subtle-box">
                     {type === "Fabric Sale"
-                      ? "Counter sales use the shared stock ledger and payment-at-shop workflow."
+                      ? handover
+                        ? "Confirm only after receiving full payment. The sale will deduct stock and close the order."
+                        : "Reserve this fabric for collection and payment at the shop."
                       : "Price and completion date stay pending until the senior tailor manually approves this request."}
                   </div>
                 </ActionForm>
               </div>
               <aside className="request-aside">
                 <StudioImage
-                  src="/images/blazer.jpg"
-                  alt="A thoughtfully tailored jacket"
+                  src={
+                    type === "Fabric Sale"
+                      ? fabric?.image || "/images/linen.jpg"
+                      : "/images/blazer.jpg"
+                  }
+                  alt={
+                    type === "Fabric Sale"
+                      ? fabric?.name || "Studio fabric"
+                      : "A thoughtfully tailored jacket"
+                  }
                 />
                 <div className="panel">
                   <div className="eyebrow">THE GOOD FIT WAY</div>
-                  <h3>Personal, At Every Step.</h3>
-                  <ol className="step-list">
-                    <li>Share Your Idea</li>
-                    <li>Review With Your Tailor</li>
-                    <li>Fit, Refine & Collect</li>
-                  </ol>
-                  <p>
-                    Your measurements belong to this order. Future changes will
-                    preserve earlier records.
-                  </p>
+                  {type === "Fabric Sale" ? (
+                    <>
+                      <h3>Counter Sale</h3>
+                      <p>
+                        {fabric
+                          ? `${fabric.name} · ${money(fabric.price)} per metre. ${fabric.available} m available.`
+                          : "Select a fabric to see its price and available metres."}
+                      </p>
+                      <p>
+                        {handover
+                          ? "Full payment and collection will be recorded together."
+                          : "Fabric will be reserved until the customer pays and collects it."}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <h3>Personal, At Every Step.</h3>
+                      <ol className="step-list">
+                        <li>Share Your Idea</li>
+                        <li>Review With Your Tailor</li>
+                        <li>Fit, Refine & Collect</li>
+                      </ol>
+                      <p>
+                        Your measurements belong to this order. Future changes
+                        will preserve earlier records.
+                      </p>
+                    </>
+                  )}
                 </div>
               </aside>
             </div>

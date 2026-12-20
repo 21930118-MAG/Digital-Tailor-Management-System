@@ -23,7 +23,9 @@ Vite supports direct route refreshes during development and preview. A deployed 
 
 ## Portable Offline Demo
 
-Run `npm run build:demo` on the development computer. Send the resulting **`Digital-Tailor-Demo.html`** to another PC and double-click it. It contains all scripts, styles, images, fonts, and demo records, uses hash routing, and needs no Node.js, server, or internet connection on the presentation computer.
+Download [the offline demo](presentation/Digital-Tailor-Demo.html) using GitHub's **Download raw file** button, or extract it from the project ZIP. Double-click the saved HTML. It includes the application, images, fonts, and fictional records. The presentation computer needs only a browser. The [walkthrough](docs/Digital-Tailor-Frontend-Walkthrough.pdf) covers all three roles.
+
+Run `npm run build:demo` to regenerate `presentation/Digital-Tailor-Demo.html` from source. The build uses hash routing. Moving the file can start a new browser storage context. Use one location for a presentation and regenerate tracking links if the path changes.
 
 All roles and mock workflows are included. Tracking links use the local HTML file. Browser storage is used when available; otherwise records last for the open page in memory. Reset Demo Data is available to the senior under Reports and returns to demo login after confirmation.
 
@@ -123,11 +125,11 @@ Public tracking example: `/track/private-at-1001-7f9c`. `/track/expired-demo` an
 
 - One shop, USD currency, centimetres, and metres with at most two decimals. Shared utilities round money and ledger results to two decimals. The future database should use `DECIMAL`, rather than floating-point columns.
 - Customer contacts are separate from login accounts. Deactivation preserves account IDs and all order references.
-- Helpers can read assigned orders and intakes they created. They can search the contact directory, but a contact's related orders are filtered to that helper's scope. Customer accounts only read their own orders.
+- Helpers can read assigned jobs and their own unassigned intake drafts or mailed intakes. A change of assignee ends the original helper's access. Customers see their own orders. A walk-in needs a name and at least one contact method. Select an existing customer to copy measurements into a new tailoring request.
 - New service requests have no price or expected date. Only a senior approval or reasoned agreement revision writes an expected completion date. The application never estimates one from workload. Seeded relative dates are illustrative fictional historical agreements.
-- Helper intakes are Draft. Senior approval sets Queued, price, date, and assignment together. Mailed repairs stay Awaiting Garment until staff record Garment Received; only then can the senior inspect and approve.
+- Helpers save ordinary intakes as Draft. Mailed repairs start at Awaiting Garment for every role. Staff must record Garment Received before senior approval. Approval sets Queued, price, date and assignment together. Senior holds and cancellations require reasons. Resume returns to the previous stage.
 - Custom tailoring needs an approved fitting before senior final readiness. A simple repair may go directly from In Progress to Ready For Collection. Adjustments can return to production and another fitting.
-- Fabric sales confirm immediately to Ready For Collection and reserve the chosen stock. Their date remains pending unless explicitly agreed outside this minimal sale flow; no completion date is generated. Sales do not use production or fitting stages.
+- Fabric checkout reserves stock for collection. At the counter a senior can also select **Record Full Payment And Hand Over Now**. The sale, payment, stock movement and collection time are then saved together. Fabric sales have no production stages or completion dates.
 - On service approval, fabric requirements reserve stock. Cutting consumes stock and releases the corresponding reservation. Collection consumes only reservations not previously consumed. Cancelling releases unused reservations and retains consumed cloth.
 - Cancellation does not erase financial history. A senior can record a refund separately. Collection requires the balance to be zero.
 - Payment forms disable repeated clicks and services require unique transaction keys. Invalid or duplicate submissions do not commit partial records.
@@ -135,7 +137,8 @@ Public tracking example: `/track/private-at-1001-7f9c`. `/track/expired-demo` an
 - Measurement revisions are order-specific snapshots. A new revision never edits earlier snapshots or other orders.
 - Stock adjustments record movement type, signed physical change, actor, timestamp, and reason. Opening Stock is allowed once per fabric. Deliveries add stock; consumption subtracts it; corrections can be positive or negative. Reservations are adjusted only through order actions.
 - Add A Fabric in the inventory page creates a catalog entry with zero stock. Open that entry to record its Opening Stock, then deliveries and later movements.
-- Reports include all stored transactions. They are intentionally simple summaries without arbitrary reporting periods. Active totals include service jobs and uncollected fabric purchases.
+- Reports filter by service, source, stage and inclusive dates. Order counts and open balances use intake dates. Receipts use payment dates, including payments for older orders. Stock alerts always use current published fabrics. Collected and cancelled orders retain their payment records and are excluded from open balances.
+- A fitting no-show keeps the job ready for a new appointment. Archiving a fabric removes it from new sales but retains existing orders and reservations. Deactivating staff flags open assignments for the senior.
 - No workload scoring or automated completion-date prediction is implemented because neither is needed for these workflows.
 
 ## Future Express Connection And Limitations
@@ -161,6 +164,9 @@ Start the app in one terminal. In another, use its URL:
 ```powershell
 $env:APP_URL='http://127.0.0.1:5173'
 npm run verify:browser
+node scripts/check-appearance.mjs
+npm run build:demo
+npm run verify:demo
 ```
 
 The script uses an isolated browser context, exercises real forms and links, checks persisted records, and writes actual desktop (1440 × 960) and mobile (390 × 844) screenshots. Its reset affects only that isolated test context. If Chromium is installed in a custom location, set `PLAYWRIGHT_BROWSERS_PATH` accordingly.

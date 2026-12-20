@@ -6,7 +6,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const source = path.join(root, "Digital-Tailor-Demo.html");
+const source = path.join(root, "presentation", "Digital-Tailor-Demo.html");
 const html = await fs.readFile(source);
 const relocatedDirectory = path.join(
   root,
@@ -103,6 +103,10 @@ async function run(memoryOnly) {
   }
   async function confirm(label) {
     await page.getByRole("button", { name: label, exact: true }).click();
+    if (label === "Cancel Order")
+      await page
+        .getByLabel("Cancellation Reason")
+        .fill("Customer no longer needs this fabric.");
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Confirm", exact: true })
@@ -125,6 +129,11 @@ async function run(memoryOnly) {
     await ready();
     assert.equal(await page.evaluate(() => navigator.onLine), false);
     assert.equal(new URL(page.url()).protocol, "file:");
+    assert.match(
+      await page.locator(".storage-status").innerText(),
+      memoryOnly ? /lost when you close or refresh/ : /saved in this browser/,
+    );
+    pass("The displayed persistence notice matches the available storage mode");
     await page.evaluate(() => document.fonts.ready);
     const resources = await page.evaluate(() => ({
       loadedFonts: [...document.fonts]
@@ -450,7 +459,7 @@ try {
     JSON.stringify(
       {
         checkedAt: new Date().toISOString(),
-        sourceFile: "Digital-Tailor-Demo.html",
+        sourceFile: "presentation/Digital-Tailor-Demo.html",
         sha256: createHash("sha256").update(html).digest("hex"),
         bytes: html.length,
         internetDisabled: true,

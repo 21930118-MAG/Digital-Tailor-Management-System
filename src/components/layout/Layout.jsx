@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { storage } from "../../utils/storage.js";
+import { isPortableDemo } from "../../utils/demoEnvironment.js";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Scissors,
@@ -19,6 +21,20 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useCart } from "../../contexts/CartContext.jsx";
+function StorageStatus() {
+  const temporary = useSyncExternalStore(
+    storage.subscribe,
+    storage.isMemoryOnly,
+  );
+  if (!temporary && !isPortableDemo) return null;
+  return (
+    <div role="status" className="storage-status">
+      {temporary
+        ? "Temporary demo. Changes are lost when you close or refresh this tab."
+        : "Offline demo · Changes are saved in this browser for this file."}
+    </div>
+  );
+}
 export function Brand() {
   return (
     <Link to="/" className="brand">
@@ -123,6 +139,7 @@ export function PublicLayout() {
         </div>
       </header>
       <main className="public-main">
+        <StorageStatus />
         <Outlet />
       </main>
       <footer>
@@ -246,6 +263,7 @@ export function StaffLayout() {
             </span>
           </div>
         </header>
+        <StorageStatus />
         <main className="workspace-main">
           <Outlet />
         </main>

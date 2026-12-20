@@ -1,12 +1,13 @@
 {
-  "checkedAt": "2026-12-13T15:54:01.466Z",
-  "baseUrl": "http://127.0.0.1:4173",
+  "checkedAt": "2026-12-20T17:07:42.440Z",
+  "baseUrl": "http://127.0.0.1:4286",
   "viewport": {
     "desktop": "1440 × 960",
     "mobile": "390 × 844"
   },
   "checks": [
     "The Good Fit branding and larger default typography are present",
+    "Invalid cart quantities stay editable and block checkout until corrected",
     "Customer purchases 2.5 metres and receives an order reference",
     "Customer tailoring request appears in My Orders and persists after refresh",
     "Cross-customer direct URL access is denied",
@@ -18,6 +19,16 @@
     "Senior records payment and final collection",
     "Fabric consumption reduces physical stock and releases reservation once",
     "Cancellation releases the unused fabric reservation",
+    "Report filters validate periods and calculate selected payments, refunds and balances",
+    "Copying measurements starts a separate editable order snapshot",
+    "Counter payment and handover commit with one stock consumption",
+    "Hold requires a reason and resumes mailed work at the saved stage before arrival",
+    "A no-show preserves Ready For Fitting and allows a new visit",
+    "Archiving hides the fabric from sale while preserving historical order details",
+    "Publishing and archiving a design updates the public catalog",
+    "Senior creates a staff account and sees assignments when disabling and reactivating a helper",
+    "Revised agreements retain both dates and a revoked private link stops displaying the order",
+    "Registration preserves invalid entries and creates a customer with working history navigation",
     "Mobile public navigation opens and follows a route",
     "Mobile staff drawer and horizontally scrollable table remain usable",
     "No uncaught browser JavaScript errors"

@@ -31,6 +31,7 @@ export default function Tracking() {
         <PackageCheck size={32} className="purple-icon" />
         <h2>Your Private Order Link</h2>
         <ActionForm
+          key={token || "entry"}
           label="Track My Order"
           onSubmit={(v) => {
             const value = trackingCodeFromInput(v.token);
@@ -61,10 +62,12 @@ export default function Tracking() {
                 <Badge>{data.status}</Badge>
               </div>
               <p>{data.type}</p>
-              <div className="date-card">
-                <small>Expected Completion</small>
-                <strong>{date(data.expectedDate)}</strong>
-              </div>
+              {data.type !== "Fabric Sale" && (
+                <div className="date-card">
+                  <small>Expected Completion</small>
+                  <strong>{date(data.expectedDate)}</strong>
+                </div>
+              )}
               <h3>Your Next Step</h3>
               <p>{nextAction(data)}</p>
               <h3>Order Progress</h3>

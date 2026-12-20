@@ -141,7 +141,7 @@ export default function Customers() {
             <section className="panel">
               <h2>A New Face At The Studio</h2>
               <p className="muted">
-                Create a contact without requiring an online account.
+                Enter a phone number or email address. A login is optional.
               </p>
               <ActionForm
                 label="Create Customer Contact"
@@ -149,13 +149,8 @@ export default function Customers() {
                 onSuccess={reload}
               >
                 <Field label="Full Name" name="name" required />
-                <Field
-                  label="Email Address"
-                  name="email"
-                  type="email"
-                  required
-                />
-                <Field label="Phone" name="phone" type="tel" required />
+                <Field label="Email Address" name="email" type="email" />
+                <Field label="Phone" name="phone" type="tel" />
                 <Field label="Notes" name="notes" type="textarea" />
               </ActionForm>
             </section>

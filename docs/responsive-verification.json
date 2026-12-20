@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-20T16:51:35.793Z",
-  "checks": 42,
-  "focusChecks": 132,
+  "checkedAt": "2026-12-20T17:07:33.746Z",
+  "checks": 72,
+  "focusChecks": 366,
   "results": [
     {
       "route": "/",
@@ -158,6 +158,41 @@
       "paragraph": 16
     },
     {
+      "route": "/staff/customers",
+      "width": 1440,
+      "scroll": 1440,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/new",
+      "width": 1440,
+      "scroll": 1440,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory/f1",
+      "width": 1440,
+      "scroll": 1440,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/reports",
+      "width": 1440,
+      "scroll": 1440,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/users",
+      "width": 1440,
+      "scroll": 1440,
+      "table": null,
+      "paragraph": 16
+    },
+    {
       "route": "/staff",
       "width": 1280,
       "scroll": 1280,
@@ -183,6 +218,41 @@
       "width": 1280,
       "scroll": 1280,
       "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/customers",
+      "width": 1280,
+      "scroll": 1280,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/new",
+      "width": 1280,
+      "scroll": 1280,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory/f1",
+      "width": 1280,
+      "scroll": 1280,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/reports",
+      "width": 1280,
+      "scroll": 1280,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/users",
+      "width": 1280,
+      "scroll": 1280,
+      "table": null,
       "paragraph": 16
     },
     {
@@ -214,6 +284,41 @@
       "paragraph": 14
     },
     {
+      "route": "/staff/customers",
+      "width": 1024,
+      "scroll": 1024,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/orders/new",
+      "width": 1024,
+      "scroll": 1024,
+      "table": null,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/inventory/f1",
+      "width": 1024,
+      "scroll": 1024,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/reports",
+      "width": 1024,
+      "scroll": 1024,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/users",
+      "width": 1024,
+      "scroll": 1024,
+      "table": null,
+      "paragraph": 14
+    },
+    {
       "route": "/staff",
       "width": 768,
       "scroll": 768,
@@ -242,6 +347,41 @@
       "paragraph": 14
     },
     {
+      "route": "/staff/customers",
+      "width": 768,
+      "scroll": 768,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/orders/new",
+      "width": 768,
+      "scroll": 768,
+      "table": null,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/inventory/f1",
+      "width": 768,
+      "scroll": 768,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/reports",
+      "width": 768,
+      "scroll": 768,
+      "table": 16,
+      "paragraph": 14
+    },
+    {
+      "route": "/staff/users",
+      "width": 768,
+      "scroll": 768,
+      "table": null,
+      "paragraph": 14
+    },
+    {
       "route": "/staff",
       "width": 390,
       "scroll": 390,
@@ -270,6 +410,41 @@
       "paragraph": 16
     },
     {
+      "route": "/staff/customers",
+      "width": 390,
+      "scroll": 390,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/new",
+      "width": 390,
+      "scroll": 390,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory/f1",
+      "width": 390,
+      "scroll": 390,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/reports",
+      "width": 390,
+      "scroll": 390,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/users",
+      "width": 390,
+      "scroll": 390,
+      "table": null,
+      "paragraph": 16
+    },
+    {
       "route": "/staff",
       "width": 320,
       "scroll": 320,
@@ -295,6 +470,41 @@
       "width": 320,
       "scroll": 320,
       "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/customers",
+      "width": 320,
+      "scroll": 320,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/orders/new",
+      "width": 320,
+      "scroll": 320,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/inventory/f1",
+      "width": 320,
+      "scroll": 320,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/reports",
+      "width": 320,
+      "scroll": 320,
+      "table": 16,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/users",
+      "width": 320,
+      "scroll": 320,
+      "table": null,
       "paragraph": 16
     }
   ]

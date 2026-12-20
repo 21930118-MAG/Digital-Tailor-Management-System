@@ -8,18 +8,32 @@ await fs.mkdir("tmp/appearance", { recursive: true });
 const results = [];
 let focusChecks = 0;
 async function checkFocus(route) {
-  const fields = await page.locator("input:visible, select:visible, textarea:visible").all();
+  if (route === "/staff/orders/new") {
+    const quantity = page.locator('input[name="quantity"]');
+    assert.ok(await quantity.isDisabled());
+    await page.locator('select[name="fabricId"]').selectOption("f1");
+    assert.ok(await quantity.isEnabled());
+  }
+  const fields = await page
+    .locator("input:visible, select:visible, textarea:visible")
+    .all();
   for (const field of fields) {
     await field.focus();
     const correct = await field.evaluate((el) => {
       const box = el.closest(".search-field") || el;
       const style = getComputedStyle(box);
-      return document.activeElement === el &&
-        style.outlineStyle === "solid" && style.outlineWidth === "2px" &&
+      return (
+        document.activeElement === el &&
+        style.outlineStyle === "solid" &&
+        style.outlineWidth === "2px" &&
         style.outlineOffset === "-1px" &&
-        (box === el || getComputedStyle(el).outlineStyle === "none");
+        (box === el || getComputedStyle(el).outlineStyle === "none")
+      );
     });
-    assert.ok(correct, `Misaligned focus on ${route}: ${await field.evaluate(el => el.name || el.ariaLabel)}`);
+    assert.ok(
+      correct,
+      `Misaligned focus on ${route}: ${await field.evaluate((el) => el.name || el.ariaLabel)}`,
+    );
     focusChecks++;
   }
 }
@@ -61,6 +75,11 @@ for (const width of [1440, 1280, 1024, 768, 390, 320]) {
     "/staff/orders",
     "/staff/orders/AT-1001",
     "/staff/inventory",
+    "/staff/customers",
+    "/staff/orders/new",
+    "/staff/inventory/f1",
+    "/staff/reports",
+    "/staff/users",
   ]) {
     await page.goto(base + route);
     await page.locator("main").waitFor();
@@ -104,7 +123,12 @@ for (const result of results) {
 await fs.writeFile(
   "docs/responsive-verification.json",
   JSON.stringify(
-    { checkedAt: new Date().toISOString(), checks: results.length, focusChecks, results },
+    {
+      checkedAt: new Date().toISOString(),
+      checks: results.length,
+      focusChecks,
+      results,
+    },
     null,
     2,
   ),

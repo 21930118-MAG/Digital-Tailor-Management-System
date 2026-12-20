@@ -12,21 +12,64 @@ import {
   requireOrder,
   canReadOrder,
 } from "../utils/permissions.js";
-import { allowedTransitions } from "../utils/orderRules.js";
+import {
+  allowedTransitions,
+  canApprove,
+  canSchedule,
+  isClosed,
+  TYPES,
+} from "../utils/orderRules.js";
 import { stockFor, validateStock } from "../utils/inventoryCalculations.js";
-import { balance, round, today } from "../utils/formatters.js";
-import { positive, required, email } from "../utils/validators.js";
+import { balance, netPaid, fabricTotal, today } from "../utils/formatters.js";
+import { positive, required, email, validDay } from "../utils/validators.js";
 const id = (prefix) => prefix + "-" + crypto.randomUUID();
 const stamp = () => new Date().toISOString();
 const safeAccount = (a) => (a ? (({ password, ...rest }) => rest)(a) : null);
-function history(order, actor, action, note = "") {
+function history(order, actor, action, note = "", changes = {}) {
   order.history.push({
     id: id("h"),
     actorId: actor.id,
     action,
     note,
     time: stamp(),
+    ...changes,
   });
+}
+function setStage(
+  order,
+  actor,
+  status,
+  note,
+  action = "Status Updated",
+  changes = {},
+) {
+  history(order, actor, action, note, {
+    fromStatus: order.status,
+    toStatus: status,
+    ...changes,
+  });
+  order.status = status;
+  if (status === "Collected") order.collectedAt = order.history.at(-1).time;
+}
+function rememberAction(data, key) {
+  if (!key) return;
+  if (data.processedKeys.includes(key))
+    throw new Error("This transaction has already been recorded.");
+  data.processedKeys.push(key);
+}
+function orderView(order, actor) {
+  if (actor.role !== "customer") return order;
+  return {
+    ...order,
+    history: order.history
+      .filter((h) => h.action !== "Work Note")
+      .map((h) => ({
+        id: h.id,
+        action: h.action,
+        time: h.time,
+        note: h.toStatus || h.newDate || "",
+      })),
+  };
 }
 function getOrder(data, actor, orderId) {
   const order = data.orders.find((o) => o.id === orderId);
@@ -37,6 +80,8 @@ function movement(data, actor, line, order, physical, reservation, reason) {
   data.movements.push({
     id: id("mov"),
     fabricId: line.fabricId,
+    lineId: line.id ?? null,
+    kind: reason.split(":")[0],
     orderId: order?.id,
     time: stamp(),
     actorId: actor.id,
@@ -97,8 +142,14 @@ function release(data, actor, order) {
 function fabricLines(data, lines = []) {
   return lines.map((line) => {
     const fabric = data.fabrics.find((f) => f.id === line.fabricId);
-    if (!fabric) throw new Error("Fabric not found.");
+    if (!fabric || fabric.archived)
+      throw new Error("This fabric is unavailable. Choose another fabric.");
+    if (line.pricePerMetre != null && line.pricePerMetre !== fabric.price)
+      throw new Error(
+        "The fabric price changed. Remove the item and add it again at the current price.",
+      );
     return {
+      id: id("line"),
       fabricId: fabric.id,
       quantity: positive(line.quantity, "Metres"),
       pricePerMetre: fabric.price,
@@ -108,15 +159,50 @@ function fabricLines(data, lines = []) {
   });
 }
 function addContact(data, input) {
+  const phone = input.phone?.trim() || "";
+  const address = input.email?.trim() || "";
+  if (!phone && !address)
+    throw new Error("Enter a phone number or an email address.");
+  if (
+    phone &&
+    (!/^\+?[\d\s().-]+$/.test(phone) || phone.replace(/\D/g, "").length < 6)
+  )
+    throw new Error("Enter a valid contact phone number.");
   const contact = {
     id: id("c"),
     name: required(input.name, "Customer name"),
-    email: email(input.email),
-    phone: required(input.phone, "Phone"),
+    email: address ? email(address) : "",
+    phone,
+    createdAt: stamp(),
     notes: input.notes || "",
   };
   data.customers.push(contact);
   return contact;
+}
+function recordPayment(o, actor, { amount, kind, method, reference }) {
+  if (o.price == null)
+    throw new Error("Agree a price before recording a payment.");
+  if (kind !== "Refund" && isClosed(o))
+    throw new Error("New payments require an active order.");
+  const value = positive(amount);
+  if (!["Cash", "Card", "Bank Transfer"].includes(method))
+    throw new Error("Choose a payment method.");
+  if (!["Payment", "Refund"].includes(kind))
+    throw new Error("Choose a transaction type.");
+  if (kind === "Refund" ? value > netPaid(o.payments) : value > balance(o))
+    throw new Error(
+      "Amount exceeds the refundable amount or outstanding balance.",
+    );
+  o.payments.push({
+    id: id("p"),
+    kind,
+    amount: value,
+    method,
+    reference: reference?.trim() || "",
+    time: stamp(),
+    actorId: actor.id,
+  });
+  history(o, actor, kind + " Recorded", `${value} by ${method}`);
 }
 export const mockActions = {
   session: () => safeAccount(currentAccount()),
@@ -160,7 +246,9 @@ export const mockActions = {
     const d = readStore();
     return {
       designs: d.designs.filter((x) => x.published && !x.archived),
-      fabrics: d.fabrics.map((f) => ({ ...f, ...stockFor(d.movements, f.id) })),
+      fabrics: d.fabrics
+        .filter((f) => !f.archived)
+        .map((f) => ({ ...f, ...stockFor(d.movements, f.id) })),
     };
   },
   orders: () => {
@@ -170,7 +258,7 @@ export const mockActions = {
     return d.orders
       .filter((o) => canReadOrder(a, o))
       .map((o) => ({
-        ...o,
+        ...orderView(o, a),
         customerName: d.customers.find((c) => c.id === o.customerId)?.name,
         assignedName: d.accounts.find((account) => account.id === o.assignedTo)
           ?.name,
@@ -180,19 +268,37 @@ export const mockActions = {
     const d = readStore(),
       a = currentAccount(d),
       o = getOrder(d, a, orderId);
+    const { name, phone, email } = d.customers.find(
+      (c) => c.id === o.customerId,
+    );
     return {
-      ...o,
-      customer: d.customers.find((c) => c.id === o.customerId),
+      ...orderView(o, a),
+      customer: { name, phone, email },
       staff: d.accounts
-        .filter((a) => ["senior", "helper"].includes(a.role))
-        .map(safeAccount),
-      fabrics: d.fabrics,
+        .filter(
+          (person) =>
+            ["senior", "helper"].includes(person.role) &&
+            (a.role !== "customer" ||
+              person.id === o.assignedTo ||
+              [...o.measurements, ...o.payments].some(
+                (entry) => entry.actorId === person.id,
+              )),
+        )
+        .map(({ id, name, active }) => ({ id, name, active })),
+      fabrics: d.fabrics
+        .filter((f) => o.fabricLines.some((line) => line.fabricId === f.id))
+        .map((f) =>
+          a.role === "customer"
+            ? { id: f.id, name: f.name }
+            : { ...f, ...stockFor(d.movements, f.id) },
+        ),
       design: d.designs.find((x) => x.id === o.designId),
     };
   },
   createOrder: (input) =>
     transaction((d, a) => {
       requireRole(a, ["customer", "helper", "senior"]);
+      rememberAction(d, input.idempotencyKey);
       if (input.type === "Fabric Sale" && a.role === "helper")
         throw new Error("Only the senior can record a counter fabric sale.");
       let customerId = a.role === "customer" ? a.customerId : input.customerId;
@@ -200,12 +306,27 @@ export const mockActions = {
         customerId = addContact(d, input.newCustomer).id;
       if (!d.customers.some((c) => c.id === customerId))
         throw new Error("Choose or create a customer.");
+      if (!TYPES.includes(input.type)) throw new Error("Choose an order type.");
+      const sale = input.type === "Fabric Sale";
+      const mailed =
+        input.type === "Repair Or Alteration" && input.intakeMethod === "Mail";
       if (
-        !["Custom Tailoring", "Repair Or Alteration", "Fabric Sale"].includes(
-          input.type,
-        )
+        input.designId &&
+        (input.type !== "Custom Tailoring" ||
+          !d.designs.some(
+            (item) =>
+              item.id === input.designId && item.published && !item.archived,
+          ))
       )
-        throw new Error("Choose an order type.");
+        throw new Error(
+          "Choose a published tailoring design or your own idea.",
+        );
+      if (
+        (input.intakeMethod &&
+          !["Shop Drop-Off", "Mail"].includes(input.intakeMethod)) ||
+        (input.intakeMethod === "Mail" && !mailed)
+      )
+        throw new Error("Choose a valid garment intake method.");
       const lines = fabricLines(d, input.fabricLines);
       if (input.type === "Fabric Sale" && !lines.length)
         throw new Error("Add fabric before checkout.");
@@ -218,53 +339,73 @@ export const mockActions = {
         source: a.role === "customer" ? "Web" : "In Store",
         createdBy: a.id,
         assignedTo: a.role === "helper" ? a.id : null,
-        status:
-          a.role === "helper"
-            ? "Draft"
-            : input.type === "Fabric Sale"
-              ? "Ready For Collection"
-              : input.type === "Repair Or Alteration" &&
-                  input.intakeMethod === "Mail"
-                ? "Awaiting Garment"
-                : "Submitted",
-        price:
-          input.type === "Fabric Sale"
-            ? round(
-                lines.reduce((sum, l) => sum + l.quantity * l.pricePerMetre, 0),
-              )
-            : null,
+        status: mailed
+          ? "Awaiting Garment"
+          : sale
+            ? "Ready For Collection"
+            : a.role === "helper"
+              ? "Draft"
+              : "Submitted",
+        price: sale ? positive(fabricTotal(lines), "Fabric total") : null,
+        currencyCode: "USD",
+        collectedAt: null,
         expectedDate: null,
         createdAt: stamp(),
         designId: input.designId || null,
-        garment: input.garment || "",
+        garment: sale
+          ? "Fabric Collection"
+          : required(input.garment, "Garment"),
         instructions:
           input.instructions || "Fabric purchase for shop collection.",
-        intakeMethod: input.intakeMethod || "Shop Drop-Off",
+        intakeMethod: sale
+          ? "Shop Collection"
+          : input.intakeMethod || "Shop Drop-Off",
         fabricLines: lines,
         measurements: [],
         fittings: [],
         payments: [],
         history: [],
         trackingToken: crypto.randomUUID(),
+        trackingId: id("link"),
+        trackingIssuedAt: stamp(),
         trackingExpires: new Date(Date.now() + 365 * 86400000)
           .toISOString()
           .slice(0, 10),
         trackingRevoked: false,
       };
-      if (input.measurements) {
+      if (input.measurements && !sale) {
         const values = {};
         for (const [key, value] of Object.entries(input.measurements))
           if (value !== "") values[key] = positive(value, key);
         if (Object.keys(values).length)
           order.measurements.push({
             id: id("m"),
+            revisionNo: 1,
             actorId: a.id,
             time: stamp(),
             values,
           });
       }
-      history(order, a, "Order Created", order.source + " request");
-      if (order.type === "Fabric Sale") reserve(d, a, order);
+      history(order, a, "Order Created", order.source + " request", {
+        toStatus: order.status,
+      });
+      if (sale) reserve(d, a, order);
+      if (input.handover) {
+        requireRole(a, ["senior"]);
+        if (!sale)
+          throw new Error(
+            "Only a counter fabric sale can be handed over immediately.",
+          );
+        recordPayment(order, a, {
+          ...input.handover,
+          kind: "Payment",
+          amount: order.price,
+        });
+        if (balance(order) !== 0)
+          throw new Error("Full payment is required for handover.");
+        consume(d, a, order);
+        setStage(order, a, "Collected", "Counter sale handed over.");
+      }
       d.orders.push(order);
       return order;
     }),
@@ -272,14 +413,11 @@ export const mockActions = {
     transaction((d, a) => {
       requireRole(a, ["senior"]);
       const o = getOrder(d, a, orderId);
-      if (
-        !["Draft", "Submitted", "Garment Received"].includes(o.status) ||
-        o.type === "Fabric Sale"
-      )
+      if (!canApprove(o))
         throw new Error(
           "This request is not ready for approval. Mailed garments must arrive first.",
         );
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(expectedDate) || expectedDate < today())
+      if (!validDay(expectedDate) || expectedDate < today())
         throw new Error("Enter an expected date today or later.");
       const staff = d.accounts.find(
         (x) =>
@@ -291,51 +429,61 @@ export const mockActions = {
       o.price = positive(price);
       o.expectedDate = expectedDate;
       o.assignedTo = assignedTo;
-      o.status = "Queued";
       reserve(d, a, o);
-      history(
+      setStage(
         o,
         a,
-        "Request Approved",
+        "Queued",
         `Agreed ${o.price}; expected ${expectedDate}; assigned to ${staff.name}.`,
+        "Request Approved",
+        { priorDate: null, newDate: expectedDate },
       );
       return o;
     }),
-  transition: ({ orderId, status }) =>
+  transition: ({ orderId, status, reason }) =>
     transaction((d, a) => {
       requireRole(a, ["helper", "senior"]);
       const o = getOrder(d, a, orderId);
       if (!allowedTransitions(o, a.role).includes(status))
         throw new Error("This status change is not permitted.");
-      if (
-        status === "Ready For Collection" &&
-        o.type === "Custom Tailoring" &&
-        !o.fittings.some((f) => f.outcome === "Approved")
-      )
-        throw new Error("Record an approved fitting before final readiness.");
+      const note = ["Cancelled", "On Hold"].includes(status)
+        ? required(reason, "Reason")
+        : status;
       if (status === "Collected" && balance(o) !== 0)
         throw new Error("Settle the outstanding balance before handover.");
       if (status === "Cancelled") release(d, a, o);
+      if (status === "Cancelled") {
+        for (const visit of o.fittings.filter(
+          (f) => f.outcome === "Scheduled",
+        )) {
+          visit.outcome = "Cancelled";
+          visit.recordedAt = stamp();
+          visit.actorId = a.id;
+        }
+      }
       if (status === "Collected") consume(d, a, o);
-      o.status = status;
-      history(o, a, "Status Updated", status);
+      setStage(o, a, status, note);
       return o;
     }),
   revise: ({ orderId, expectedDate, price, assignedTo, reason }) =>
     transaction((d, a) => {
       requireRole(a, ["senior"]);
       const o = getOrder(d, a, orderId);
-      if (!o.expectedDate || ["Collected", "Cancelled"].includes(o.status))
+      if (!o.expectedDate || isClosed(o) || o.type === "Fabric Sale")
         throw new Error(
           "Approve an active service order before revising its agreement.",
         );
       required(reason, "Revision reason");
-      if (!expectedDate || expectedDate < today())
+      if (
+        !validDay(expectedDate) ||
+        (expectedDate !== o.expectedDate && expectedDate < today())
+      )
         throw new Error("Enter an expected date today or later.");
       const previous = `${o.expectedDate}, ${o.price}, ${o.assignedTo}`;
+      const priorDate = o.expectedDate;
       o.expectedDate = expectedDate;
       o.price = positive(price);
-      if (o.price < o.payments.reduce((s, p) => s + p.amount, 0))
+      if (o.price < netPaid(o.payments))
         throw new Error("Refund excess payments before reducing the price.");
       if (
         !d.accounts.some(
@@ -352,6 +500,7 @@ export const mockActions = {
         a,
         "Agreement Revised",
         `${previous} -> ${expectedDate}, ${o.price}, ${assignedTo}. ${reason}`,
+        { priorDate, newDate: expectedDate },
       );
       return o;
     }),
@@ -359,6 +508,7 @@ export const mockActions = {
     transaction((d, a) => {
       requireRole(a, ["helper", "senior"]);
       const o = getOrder(d, a, orderId);
+      if (isClosed(o)) throw new Error("This order is closed.");
       history(o, a, "Work Note", required(note, "Note"));
       return o;
     }),
@@ -366,6 +516,8 @@ export const mockActions = {
     transaction((d, a) => {
       requireRole(a, ["helper", "senior"]);
       const o = getOrder(d, a, orderId);
+      if (isClosed(o) || o.type === "Fabric Sale")
+        throw new Error("Measurements require an open service order.");
       const valid = {};
       for (const [k, v] of Object.entries(values))
         if (v !== "") valid[k] = positive(v, k);
@@ -373,6 +525,7 @@ export const mockActions = {
         throw new Error("Enter at least one measurement.");
       o.measurements.push({
         id: id("m"),
+        revisionNo: o.measurements.length + 1,
         values: valid,
         actorId: a.id,
         time: stamp(),
@@ -409,24 +562,24 @@ export const mockActions = {
     transaction((d, a) => {
       requireRole(a, ["helper", "senior"]);
       const o = getOrder(d, a, orderId);
-      if (
-        o.type === "Fabric Sale" ||
-        [
-          "Draft",
-          "Submitted",
-          "Awaiting Garment",
-          "Cancelled",
-          "Collected",
-        ].includes(o.status)
-      )
+      if (!canSchedule(o))
         throw new Error(
           "Approve an active service job before scheduling a fitting.",
         );
-      if (!date || date < today() || !/^\d{2}:\d{2}$/.test(time))
+      if (
+        !validDay(date) ||
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
+        new Date(date + "T" + time) <= new Date()
+      )
         throw new Error("Choose a valid future appointment date and time.");
+      if (o.fittings.some((f) => f.outcome === "Scheduled"))
+        throw new Error(
+          "Record the current visit before scheduling another fitting.",
+        );
       if (
         d.orders.some(
           (x) =>
+            !isClosed(x) &&
             x.assignedTo === o.assignedTo &&
             x.fittings.some(
               (f) =>
@@ -458,46 +611,30 @@ export const mockActions = {
       if (
         !f ||
         f.outcome !== "Scheduled" ||
-        !["Approved", "Adjustments Required"].includes(outcome)
+        !["Approved", "Adjustments Required", "No Show"].includes(outcome)
       )
         throw new Error("Choose an unfinished fitting and a valid outcome.");
       f.outcome = outcome;
-      f.notes = required(notes, "Customer feedback");
+      f.notes =
+        outcome === "No Show"
+          ? notes?.trim() || "Customer did not attend."
+          : required(notes, "Customer feedback");
       f.actorId = a.id;
       f.recordedAt = stamp();
-      if (outcome === "Adjustments Required") o.status = outcome;
-      history(o, a, "Fitting Feedback", outcome + ": " + notes);
+      f.attendedAt = outcome === "No Show" ? null : f.recordedAt;
+      const detail = outcome + ": " + f.notes;
+      if (outcome === "Adjustments Required")
+        setStage(o, a, outcome, detail, "Fitting Feedback");
+      else history(o, a, "Fitting Feedback", detail);
       return o;
     }),
-  payment: ({ orderId, amount, kind, method, reference, idempotencyKey }) =>
+  payment: ({ orderId, idempotencyKey, ...entry }) =>
     transaction((d, a) => {
       requireRole(a, ["senior"]);
       const o = getOrder(d, a, orderId);
-      if (d.processedKeys.includes(idempotencyKey))
-        throw new Error("This payment has already been recorded.");
       if (!idempotencyKey) throw new Error("A transaction key is required.");
-      if (o.price == null)
-        throw new Error("Agree a price before recording a payment.");
-      const value = positive(amount);
-      if (!["Cash", "Card", "Bank Transfer"].includes(method))
-        throw new Error("Choose a payment method.");
-      const net = round(o.price - balance(o));
-      if (kind === "Refund" ? value > net : value > balance(o))
-        throw new Error(
-          "Amount exceeds the refundable amount or outstanding balance.",
-        );
-      if (!["Payment", "Refund"].includes(kind))
-        throw new Error("Choose a transaction type.");
-      o.payments.push({
-        id: id("p"),
-        amount: kind === "Refund" ? -value : value,
-        method,
-        reference: reference || "",
-        time: stamp(),
-        actorId: a.id,
-      });
-      d.processedKeys.push(idempotencyKey);
-      history(o, a, kind + " Recorded", `${value} by ${method}`);
+      rememberAction(d, idempotencyKey);
+      recordPayment(o, a, entry);
       return o;
     }),
   tracking: (token) => {
@@ -532,7 +669,7 @@ export const mockActions = {
             h.action === "Request Approved" ||
             h.action === "Fitting Feedback",
         )
-        .map((h) => ({ time: h.time, action: h.action })),
+        .map((h) => ({ time: h.time, action: h.toStatus || h.action })),
       fittings: o.fittings.map(({ date, time, outcome }) => ({
         date,
         time,
@@ -544,7 +681,9 @@ export const mockActions = {
     transaction((d, a) => {
       requireRole(a, ["senior"]);
       const o = getOrder(d, a, orderId);
+      if (o.trackingRevoked) throw new Error("This link is already revoked.");
       o.trackingRevoked = true;
+      o.trackingRevokedAt = stamp();
       history(o, a, "Tracking Link Revoked");
       return o;
     }),
@@ -569,7 +708,12 @@ export const mockActions = {
     requireRole(currentAccount(d), ["senior"]);
     return d.accounts
       .filter((x) => ["helper", "senior"].includes(x.role))
-      .map(safeAccount);
+      .map((account) => ({
+        ...safeAccount(account),
+        openOrders: d.orders
+          .filter((o) => !isClosed(o) && o.assignedTo === account.id)
+          .map((o) => o.id),
+      }));
   },
   saveStaff: (input) =>
     transaction((d, a) => {
@@ -577,6 +721,8 @@ export const mockActions = {
       if (!["helper", "senior"].includes(input.role))
         throw new Error("Choose a valid staff role.");
       let account = d.accounts.find((x) => x.id === input.id);
+      if (input.id && (!account || account.role === "customer"))
+        throw new Error("Choose a staff account.");
       if (account) {
         if (
           account.role === "senior" &&
@@ -603,10 +749,16 @@ export const mockActions = {
           email: address,
           password: input.password,
           role: input.role,
-          active: true,
+          active: input.active !== false,
         };
         d.accounts.push(account);
       }
+      (account.accessHistory ??= []).push({
+        actorId: a.id,
+        time: stamp(),
+        role: account.role,
+        active: account.active,
+      });
       return safeAccount(account);
     }),
   manageDesigns: () => {
@@ -643,6 +795,7 @@ export const mockActions = {
   stock: (input) =>
     transaction((d, a) => {
       requireRole(a, ["senior"]);
+      rememberAction(d, input.idempotencyKey);
       const f = d.fabrics.find((x) => x.id === input.fabricId);
       if (!f) throw new Error("Fabric not found.");
       const change = Number(input.physicalChange);
@@ -687,6 +840,7 @@ export const mockActions = {
       requireRole(a, ["senior"]);
       const fabric = {
         id: id("f"),
+        archived: false,
         name: required(input.name, "Fabric name"),
         material: required(input.material, "Material"),
         color: required(input.color, "Colour"),
@@ -705,6 +859,10 @@ export const mockActions = {
       if (!f) throw new Error("Fabric not found.");
       f.price = positive(input.price);
       f.threshold = positive(input.threshold, "Reorder threshold");
+      if (input.archived != null) f.archived = Boolean(input.archived);
+      for (const field of ["name", "material", "color", "description"]) {
+        if (input[field] != null) f[field] = required(input[field], field);
+      }
       return f;
     }),
   reports: () => {
@@ -716,7 +874,9 @@ export const mockActions = {
       receipts: d.orders.flatMap((o) =>
         o.payments.map((p) => ({ ...p, orderId: o.id })),
       ),
-      fabrics: d.fabrics.map((f) => ({ ...f, ...stockFor(d.movements, f.id) })),
+      fabrics: d.fabrics
+        .filter((f) => !f.archived)
+        .map((f) => ({ ...f, ...stockFor(d.movements, f.id) })),
     };
   },
   reset: () => {

@@ -187,8 +187,10 @@ export function ConfirmButton({
   onConfirm,
   className = "button secondary",
   onDone,
+  reasonLabel,
 }) {
   const dialog = useRef(),
+    reason = useRef(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
@@ -197,6 +199,7 @@ export function ConfirmButton({
         className={className}
         onClick={() => {
           setError("");
+          if (reason.current) reason.current.value = "";
           dialog.current.showModal();
         }}
       >
@@ -219,6 +222,12 @@ export function ConfirmButton({
           </button>
         </div>
         <p>{message}</p>
+        {reasonLabel && (
+          <label className="field">
+            <span>{reasonLabel}</span>
+            <textarea ref={reason} rows={3} required />
+          </label>
+        )}
         {error && <Notice error>{error}</Notice>}
         <div className="actions">
           <button
@@ -236,8 +245,8 @@ export function ConfirmButton({
               if (busy) return;
               setBusy(true);
               try {
-                await onConfirm();
-                dialog.current.close();
+                await onConfirm(reason.current?.value);
+                dialog.current?.close();
                 onDone?.();
               } catch (e) {
                 setError(e.message);

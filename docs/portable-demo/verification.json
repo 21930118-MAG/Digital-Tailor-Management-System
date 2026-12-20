@@ -1,14 +1,15 @@
 {
-  "checkedAt": "2026-12-20T16:51:42.125Z",
-  "sourceFile": "Digital-Tailor-Demo.html",
-  "sha256": "2605cf9a965bc1aff65799e8d5ca168df349d91879a8c28a1f79f0ec43682264",
-  "bytes": 2638458,
+  "checkedAt": "2026-12-20T17:07:32.122Z",
+  "sourceFile": "presentation/Digital-Tailor-Demo.html",
+  "sha256": "c12ecf6118978e0f05c211c2459b114fc8baf84b2636543fbf47b38e5f6ccbfd",
+  "bytes": 2653222,
   "internetDisabled": true,
   "runs": [
     {
       "mode": "browser-storage",
-      "fileUrl": "file:///C:/CSCI490%20-%20Senior%20Project/Digital-Tailor-Demo.html",
+      "fileUrl": "file:///C:/CSCI490%20-%20Senior%20Project/presentation/Digital-Tailor-Demo.html",
       "checks": [
+        "The displayed persistence notice matches the available storage mode",
         "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
         "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
         "Customer orders 2.5 metres of fabric and receives a confirmation",
@@ -48,6 +49,7 @@
       "mode": "memory-fallback",
       "fileUrl": "file:///C:/CSCI490%20-%20Senior%20Project/tmp/Portable%20Presentation%20With%20Spaces/Digital-Tailor-Demo.html",
       "checks": [
+        "The displayed persistence notice matches the available storage mode",
         "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
         "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
         "Customer orders 2.5 metres of fabric and receives a confirmation",

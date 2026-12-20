@@ -1,4 +1,6 @@
 import { staffService } from "../../services/staffService.js";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 import {
   PageHeading,
   useData,
@@ -10,6 +12,16 @@ import {
 } from "../../components/ui/Common.jsx";
 export default function StaffManagement() {
   const { data, error, reload } = useData(staffService.list);
+  const { account, refreshAccount } = useAuth();
+  async function saveAccess(person, changes) {
+    await staffService.save({
+      id: person.id,
+      role: person.role,
+      active: person.active,
+      ...changes,
+    });
+    if (account.id === person.id) await refreshAccount();
+  }
   return (
     <>
       <PageHeading
@@ -30,9 +42,24 @@ export default function StaffManagement() {
                   </div>
                   <Badge>{a.active ? "Active" : "Inactive"}</Badge>
                 </div>
+                {!a.active && a.openOrders?.length > 0 && (
+                  <div className="subtle-box">
+                    Review open assignments
+                    {a.openOrders.map((id) => (
+                      <Link
+                        key={id}
+                        className="table-link"
+                        to={"/staff/orders/" + id}
+                      >
+                        {" "}
+                        {id}{" "}
+                      </Link>
+                    ))}
+                  </div>
+                )}
                 <ActionForm
                   label="Update Role"
-                  onSubmit={(v) => staffService.save({ ...a, role: v.role })}
+                  onSubmit={(v) => saveAccess(a, { role: v.role })}
                   onSuccess={reload}
                 >
                   <Field
@@ -52,9 +79,7 @@ export default function StaffManagement() {
                       : "Activate Staff Account"
                   }
                   message="Historical orders and account references are retained. The final active senior cannot be deactivated or demoted."
-                  onConfirm={() =>
-                    staffService.save({ ...a, active: !a.active })
-                  }
+                  onConfirm={() => saveAccess(a, { active: !a.active })}
                   onDone={reload}
                 >
                   {a.active ? "Deactivate Account" : "Activate Account"}
@@ -66,7 +91,9 @@ export default function StaffManagement() {
             <h2>Welcome A New Tailor</h2>
             <ActionForm
               label="Create Staff Account"
-              onSubmit={staffService.save}
+              onSubmit={(v) =>
+                staffService.save({ ...v, active: v.status === "Active" })
+              }
               onSuccess={reload}
             >
               <Field label="Full Name" name="name" required />
@@ -85,6 +112,11 @@ export default function StaffManagement() {
                   { value: "helper", label: "Helper Tailor" },
                   { value: "senior", label: "Senior Tailor / Admin" },
                 ]}
+              />
+              <Field
+                label="Account Status"
+                name="status"
+                options={["Active", "Inactive"]}
               />
             </ActionForm>
             <div className="subtle-box">

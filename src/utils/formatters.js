@@ -12,10 +12,25 @@ export const date = (value) =>
         year: "numeric",
       })
     : "Pending Senior Review";
-export const today = () => new Date().toISOString().slice(0, 10);
+export const calendarDay = (value) => {
+  const instant = new Date(value);
+  return new Date(instant.getTime() - instant.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+};
+export const today = () => calendarDay(Date.now());
 export const round = (value) =>
   Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+export const signedAmount = (entry) =>
+  entry.kind === "Refund" ? -Math.abs(entry.amount) : entry.amount;
+export const netPaid = (payments) =>
+  round(payments.reduce((sum, p) => sum + signedAmount(p), 0));
 export const balance = (order) =>
-  order.price == null
-    ? null
-    : round(order.price - order.payments.reduce((sum, p) => sum + p.amount, 0));
+  order.price == null ? null : round(order.price - netPaid(order.payments));
+// Multiply hundredths of metres by cents and round each line once.
+export const lineTotal = ({ quantity, pricePerMetre }) =>
+  Math.round(
+    (Math.round(quantity * 100) * Math.round(pricePerMetre * 100)) / 100,
+  ) / 100;
+export const fabricTotal = (lines) =>
+  round(lines.reduce((sum, line) => sum + lineTotal(line), 0));

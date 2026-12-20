@@ -5,16 +5,16 @@ Verification was performed against the actual Vite production bundle served loca
 ## Passed Checks
 
 - `npm run build`: production bundle created successfully.
-- `npm test`: 20 focused domain tests passed, including preservation of existing records during the rebrand, unavailable/quota-limited storage, and local tracking URLs.
-- `npm run verify:browser`: 15 browser checks passed; 46 actual screenshots saved; no uncaught browser JavaScript errors.
-- `scripts/check-appearance.mjs`: 42 page and viewport checks at widths of 320, 390, 768, 1024, 1280, and 1440 px. No document-level horizontal overflow, and 16 px table text.
+- `npm test` covers 31 focused cases including permissions, financial entries, stock, earlier data formats, storage errors and local tracking URLs.
+- `npm run verify:browser` runs 26 checks in Chromium and saves 46 screenshots. The verification report includes any uncaught browser errors.
+- `node scripts/check-appearance.mjs` checks 72 page and viewport combinations at 320, 390, 768, 1024, 1280 and 1440 px. It also checks 366 field focus states. Tables use 16 px text and scroll inside their containers.
 - Desktop viewport: 1440 × 960. Mobile viewport: 390 × 844.
 
 ## Portable Offline Build
 
-`npm run build:demo` produces the root-level `Digital-Tailor-Demo.html`. `npm run verify:demo` tested that actual artifact through a `file://` URL with the browser offline before it loaded. A second run tested a byte-identical copy in a folder with spaces, with access to localStorage blocked.
+`npm run build:demo` produces `presentation/Digital-Tailor-Demo.html`. `npm run verify:demo` tested that actual artifact through a `file://` URL with the browser offline before it loaded. A second run tested a byte-identical copy in a folder with spaces, with access to localStorage blocked.
 
-Both runs passed 14 checks each, for 28 offline checks. These include login and role switching, customer requests, fractional fabric checkout, helper intake, senior approval, file-compatible tracking links, reservation/consumption/cancellation movements, fractional deliveries, page navigation, mobile staff navigation, and Reset Demo Data. The persistent run also checked refresh persistence. All three font families and catalog images loaded from embedded data, with zero HTTP requests, zero supporting local-file requests, and no uncaught JavaScript errors.
+Both runs passed 15 checks each, for 30 offline checks. These include the storage notice, login and role switching, customer requests, fractional fabric checkout, helper intake, senior approval, file-compatible tracking links, reservation/consumption/cancellation movements, fractional deliveries, page navigation, mobile staff navigation, and Reset Demo Data. The persistent run also checked refresh persistence. All three font families and catalog images loaded from embedded data, with zero HTTP requests, zero supporting local-file requests, and no uncaught JavaScript errors.
 
 `docs/portable-demo/verification.json` records the artifact's SHA-256 hash, file size, tested file URLs, resource checks, and individual results. Screenshots from both modes are saved beside it. Generation and presentation instructions are in `docs/PORTABLE-DEMO.md`.
 
@@ -37,6 +37,17 @@ The exact successful browser run time, local URL, check names, and screenshot co
 13. Mobile staff navigation and a horizontally scrollable table remained usable without overflowing the document.
 14. No uncaught JavaScript page errors occurred throughout the journeys.
 15. The Good Fit branding and enlarged default typography appear in the browser.
+16. Invalid or excessive fabric quantities prevented checkout until corrected.
+17. The report rejected a reversed date range, showed an empty period and recalculated net receipts and outstanding balances for one service, source and stage.
+18. Copying measurements into a new order preserved the original measurements.
+19. An immediate counter handover took full payment for 1.25 m and consumed the stock once.
+20. A mailed repair required a reason for a hold, returned to Awaiting Garment on resume and required physical arrival before approval.
+21. A fitting no-show left the order ready for another appointment.
+22. An archived fabric disappeared from the public catalog while remaining on its previous sale.
+23. A newly published design appeared in the catalog and disappeared when archived.
+24. Creating a staff account and disabling a helper flagged open assignments. Reactivation cleared the warning.
+25. An agreement revision preserved the earlier date and reason. Revoking an actual link hid the order summary.
+26. A registration error preserved entered data. The corrected account could navigate back and forward through an unknown-order screen.
 
 The script also captures public services, catalogs, checkout, login, registration, customer pages, staff management screens, invalid/expired/revoked tracking, access denial, and not-found states. It exercises catalog filters and customer measurement entry. Screenshots represent real saved application states.
 
