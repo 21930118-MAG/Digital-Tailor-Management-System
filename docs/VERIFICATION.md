@@ -46,6 +46,7 @@ The Node test suite checks reservation and consumption calculations, no duplicat
 
 ## Issues Found And Resolved
 
+- Search fields drew separate focus outlines around the text and the outer box. The shared field styles now draw one purple ring along the visible border, including the search icon. The responsive script checks focus on inputs, selects and textareas at all six widths.
 - Fitting forms reused field IDs. Shared fields now use React's unique IDs so each visible label addresses its own input.
 - Sign-out could retain a protected-page return route. Navigation now leaves the protected route before the account is cleared.
 - A visually hidden table heading could escape its scroll container on mobile. The table wrapper now establishes the positioning context and contains its own horizontal scrolling.

@@ -100,18 +100,12 @@ textarea {
   border-radius: 6px;
   padding: 11px 12px;
   width: 100%;
+  min-width: 0;
   min-height: 43px;
-  outline: none;
 }
 input::placeholder,
 textarea::placeholder {
   color: #9a92a3;
-}
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px #5b21b616;
 }
 textarea {
   resize: vertical;
@@ -141,6 +135,15 @@ ul {
 :focus-visible {
   outline: 3px solid #9266db;
   outline-offset: 4px;
+}
+/* The search icon and text share one visible border and one focus ring. */
+input:focus,
+select:focus,
+textarea:focus,
+.search-field:focus-within {
+  border-color: var(--purple);
+  outline: 2px solid var(--purple);
+  outline-offset: -1px;
 }
 ::selection {
   background: #e9dcff;
@@ -482,13 +485,11 @@ code {
 }
 .search-field input {
   border: 0;
-  box-shadow: none;
+  outline: none;
+  background: transparent;
   padding: 10px 0;
   font-size: 17px;
   min-height: 40px;
-}
-.search-field:focus-within {
-  outline: 2px solid #b79adf;
 }
 .filter-tabs,
 .detail-tabs {
