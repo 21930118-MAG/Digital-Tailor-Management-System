@@ -17,7 +17,7 @@ npm start
 
 Open [The Good Fit](http://127.0.0.1:3000). For later runs, start MySQL and run `npm start`. To develop with live reload, run `npm run dev:api` and `npm run dev` in separate terminals. Vite forwards `/api` to Express.
 
-[Browse all 12 MySQL tables](docs/screenshots/database/README.md) to see the sample orders, payments and stock records.
+The [database walkthrough](output/pdf/Digital-Tailor-Database-Walkthrough.pdf) introduces all 12 MySQL tables. You can also [browse the individual screenshots](docs/screenshots/database/README.md).
 
 **To explore the React source without MySQL**, run the following commands and open the local URL printed by Vite.
 
@@ -196,6 +196,8 @@ python scripts/create_walkthrough.py
 ```
 
 The PDF script also accepts dependencies installed under `.tools/python`. Verification evidence is in `docs/VERIFICATION.md` and the browser JSON report. No screenshots are synthetic interface mockups.
+
+Run `python scripts/create_database_walkthrough.py` on Windows with ReportLab, Segoe UI and Georgia to rebuild the database PDF from the saved screenshots. To update the sample records first, follow the [screenshot instructions](docs/screenshots/database/README.md) and check the examples in the PDF script against the new results.
 
 The walkthrough includes a portable-demo page. Run `npm run build:demo` and `npm run verify:demo` to refresh its offline screenshots and evidence before regenerating the PDF.
 
