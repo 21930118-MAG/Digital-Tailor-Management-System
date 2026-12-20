@@ -1,4 +1,14 @@
-# Front-End Verification
+# Application Verification
+
+## Express And MySQL
+
+The backend was tested using MySQL Community Server 8.4.11 and the twelve-table InnoDB schema. [The backend guide](BACKEND.md) describes setup and how to repeat the checks.
+
+- `npm run test:api` runs six scenarios against a separate, empty MySQL database. They cover registration, role and ownership rules, contact creation, approval, reassignment, scheduling, measurement history, payments, refunds, collection, tracking expiry and revocation, stock, design changes and staff access.
+- The transaction checks submit competing fabric reservations and competing payments. Exactly one succeeds when the two together exceed availability or balance. A failed multi-line counter order leaves the contact count and fabric ledger unchanged.
+- `npm run verify:api` runs the built React application through Express in Chromium. Four separate sessions demonstrate a customer request, senior approval, helper progress and guest tracking. SQL reads confirm the order and fractional delivery. Reports exclude the demo reset action.
+
+## Frontend Demo
 
 Verification was performed against the actual Vite production bundle served locally, using Chromium through Playwright. Browser verification creates its own isolated browser context and fictional transactions. No existing user account or real service is used.
 
@@ -64,6 +74,6 @@ The Node test suite checks reservation and consumption calculations, no duplicat
 
 ## Limits Of Verification
 
-The checks cover the agreed core journeys and important domain constraints. They do not constitute exhaustive cross-browser testing or a formal accessibility audit. The Express server, MySQL transactions, real authentication, external payments, messaging, and mailing are future integrations and are not claimed as tested.
+The checks cover core journeys and domain constraints in a local development environment. Cross-browser coverage, a formal accessibility audit, external payment processing, messaging and mailing are outside these checks.
 
 The PDF generator reopens the finished PDF, checks text and page count, and renders representative pages for visual inspection. The route coverage index maps implemented routes to presentation pages.

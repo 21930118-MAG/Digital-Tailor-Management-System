@@ -1,10 +1,10 @@
-# Proposed Express API Contract
+# Express API Contract
 
-The React client uses camelCase JSON field names. The future Express server should expose these routes under `/api`, use `mysql2/promise` with parameterized queries, and map SQL snake_case columns explicitly to camelCase response fields. Do not import MySQL libraries into React.
+The React client uses camelCase JSON field names. Express serves these routes under `/api` and uses parameterized queries through `mysql2/promise`. The server maps SQL snake_case columns to the React service shapes. See [setup and verification](BACKEND.md) and [the MySQL schema](../server/db/schema.sql).
 
 ## Transport, Authorization, And Errors
 
-- The shared client sends JSON and `credentials: include`. Use a secure HttpOnly session cookie and CSRF protection for mutations. Configure CORS for the exact front-end origin.
+- The client sends JSON with credentials. A signed HttpOnly SameSite cookie expires in eight hours. The server requires JSON for mutations and checks the browser Origin against its own origin or `APP_ORIGIN`. Production cookies require HTTPS. Login, registration and tracking are rate limited.
 - Return direct JSON objects or arrays, matching the shapes below. There is no `{ data: ... }` envelope.
 - Errors: `400` invalid input, `401` no active session, `403` role/ownership denied, `404` unknown record, `409` conflicting status/stock/idempotency, `410` expired or revoked tracking link. Body: `{ "message": "Human-readable explanation." }`.
 - Roles are `customer`, `helper`, and `senior`. Determine the account from the server session. Never trust client-supplied actor, role, source, price snapshots, or tracking token.
@@ -19,9 +19,8 @@ The React client uses camelCase JSON field names. The future Express server shou
 | `POST /auth/login` | `{email,password}` | Safe Account |
 | `POST /auth/logout` | `{}` | `null` |
 | `POST /auth/register` | `{name,email,phone,password}` | Newly created customer Account |
-| `POST /demo/reset` | `{}` | `true`, senior only, development environment only |
 
-Safe Account: `{id,name,email,role,active,customerId?}`. A contact can exist without any account. New registrations create or securely associate a customer contact; staff contact creation never grants login access.
+A safe account contains `{id,name,email,role,active,customerId?}`. New registrations create a customer contact and login together. A staff-created contact can exist without a login. Reset Demo Data is a local mock action only. Express returns 404 for `/demo/reset`.
 
 ## Catalog
 
@@ -47,6 +46,7 @@ Safe Account: `{id,name,email,role,active,customerId?}`. A contact can exist wit
 ```json
 {
   "type":"Custom Tailoring",
+  "idempotencyKey":"unique-client-uuid",
   "customerId":"c2",
   "designId":"d1",
   "garment":"Blazer",
@@ -116,7 +116,7 @@ No customer contact, measurements, work instructions, staff IDs, prices, payment
 | `POST /staff` | New `{name,email,password,role}` or existing `{id,role,active}` -> safe Account | Senior; protect final active senior, retain historical references |
 | `GET /inventory` | Fabric array with `physical,reserved,available,movements` | Senior |
 | `POST /inventory` | `{name,material,color,description,image,price,threshold}` -> Fabric | Senior; starts with zero stock, then record its opening movement |
-| `POST /inventory/movements` | `{fabricId,kind,physicalChange,reason}` -> `{physical,reserved,available}` | Senior; types Opening Stock, Delivery, Consumption, Correction |
+| `POST /inventory/movements` | `{fabricId,kind,physicalChange,reason,idempotencyKey}` -> `{physical,reserved,available}` | Senior. Types include Opening Stock, Delivery, Consumption and Correction |
 | `POST /inventory/settings` | `{fabricId,price,threshold,name?,material?,color?,description?,archived?}` -> Fabric | Senior. Archive without losing prior prices and movements |
 
 Movement: `{id,fabricId,orderId?,time,actorId,reason,physicalChange,reservationChange}`. Physical stock is the sum of physical changes. Reserved metres are the sum of reservation changes. Available is physical less reserved. Every committed balance must have physical >= reserved >= 0.
@@ -152,9 +152,9 @@ Map the agreed twelve logical tables at the Express boundary. The mock groups re
 | `order_fabric_lines` | `line_id → id`, `fabric_id → fabricId`, `quantity_m → quantity`, `unit_price_per_m → pricePerMetre`. Reconstruct reserved and consumed flags from linked movements. |
 | `stock_movements` | `movement_id → id`, `line_id → lineId`, `fabric_id → fabricId`, `movement_type → kind`, `occurred_at → time`, `on_hand_delta_m,reserved_delta_m → physicalChange,reservationChange` and reason. A linked line must refer to the same fabric. |
 | `payments` | `payment_id → id`, `entry_type → kind`, amount, method, `receipt_reference → reference`, `paid_at → time`. |
-| `tracking_links` | The mock exposes the current link on the order. Map `tracking_link_id,issued_at,expires_at,revoked_at` to `trackingId,trackingIssuedAt,trackingExpires,trackingRevokedAt`. In production store only the unique token hash and support multiple issues per order. |
+| `tracking_links` | Each random link ID has a unique token hash, issue time, expiry and optional revocation time. Authorized order detail returns `trackingExpires`, `trackingRevoked` and a copyable `trackingToken` when valid. Public lookup checks the hash and lifetime. |
 
-Use `recorded_by_account_id → actorId` for all recorded actions and `recorded_at → time` for measurement snapshots. Convert status labels to stable snake_case codes at the API boundary. Local catalog artwork, display categories, contact notes, demo passwords, account change history, request keys and copyable demo tokens are client or mock details. They do not define extra tables in the logical model.
+The API maps `recorded_by_account_id → actorId` for recorded actions and `recorded_at → time` for measurement snapshots. Status labels map to stable snake_case codes. The twelve tables also store local artwork paths, display categories, contact notes, account session versions and request keys. Demo passwords in the browser belong to the fictional fixture only.
 
 Use `DECIMAL(12,2)` for money and `DECIMAL(10,2)` for metres and measurements. mysql2 may return DECIMAL as strings: validate and convert in the server DTO mapper, or use decimal-safe arithmetic on the server and serialize the agreed numeric JSON shape. Use UTC timestamps plus an explicit shop timezone for calendar presentation.
 

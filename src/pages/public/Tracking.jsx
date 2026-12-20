@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiConfig } from "../../services/apiClient.js";
 import { useParams, useNavigate } from "react-router-dom";
 import { PackageCheck } from "lucide-react";
 import { orderService } from "../../services/orderService.js";
@@ -46,7 +47,7 @@ export default function Tracking() {
             required
           />
         </ActionForm>
-        {!token && (
+        {!token && apiConfig.useMock && (
           <p className="muted">
             Try demo code <code>private-at-1001-7f9c</code>. Only a limited
             order summary is shown here.

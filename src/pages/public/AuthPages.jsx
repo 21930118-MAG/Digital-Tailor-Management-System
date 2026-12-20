@@ -1,4 +1,5 @@
 import StudioImage from "../../components/ui/StudioImage.jsx";
+import { showDemoAccounts } from "../../services/apiClient.js";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { ActionForm, Field } from "../../components/ui/Common.jsx";
@@ -79,7 +80,7 @@ export default function AuthPage({ register = false }) {
             {register ? "Sign In" : "Create An Account"}
           </Link>
         </p>
-        {!register && (
+        {!register && showDemoAccounts && (
           <div className="demo-access">
             <div className="eyebrow">EXPLORE THE DEMO</div>
             <p>

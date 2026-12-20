@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
     authService
       .session()
       .then(setAccount)
+      .catch(() => setAccount(null))
       .finally(() => setReady(true));
   }, []);
   const login = async (input) => {

@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { storage } from "../../utils/storage.js";
 import { isPortableDemo } from "../../utils/demoEnvironment.js";
+import { apiConfig, showDemoAccounts } from "../../services/apiClient.js";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Scissors,
@@ -26,7 +27,7 @@ function StorageStatus() {
     storage.subscribe,
     storage.isMemoryOnly,
   );
-  if (!temporary && !isPortableDemo) return null;
+  if (!apiConfig.useMock || (!temporary && !isPortableDemo)) return null;
   return (
     <div role="status" className="storage-status">
       {temporary
@@ -148,7 +149,9 @@ export function PublicLayout() {
         <div>
           <Link to="/services">Our Services</Link>
           <Link to="/track">Track An Order</Link>
-          <Link to="/login">Demo Access</Link>
+          <Link to="/login">
+            {showDemoAccounts ? "Demo Access" : "Sign In"}
+          </Link>
         </div>
         <small>
           © {new Date().getFullYear()} The Good Fit · Fictional senior project
@@ -253,7 +256,9 @@ export function StaffLayout() {
             <strong>The Good Fit</strong>
           </div>
           <div>
-            <span className="demo-pill">● Live Demo</span>
+            <span className="demo-pill">
+              {apiConfig.useMock ? "● Live Demo" : "● Studio"}
+            </span>
             <span className="topbar-date">
               {new Date().toLocaleDateString("en-GB", {
                 day: "numeric",

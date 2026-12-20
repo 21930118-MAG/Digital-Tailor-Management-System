@@ -1,25 +1,30 @@
 # The Good Fit | Digital Tailor Management
 
-A complete React front-end for one fictional Beirut tailoring shop. It demonstrates public browsing, customer orders, helper intake and production work, and senior shop administration. Transactions use browser storage, with an in-memory fallback when it is unavailable. There is no running back-end or real payment processing.
+The Good Fit is a React, Node.js, Express and MySQL application for a fictional Beirut tailoring shop. Customers, helpers and senior tailors share the same orders and inventory through the API. A separate [portable HTML demo](presentation/Digital-Tailor-Demo.html) runs offline with its own fictional records.
 
 ## Install And Run
 
-Use Node.js 20.19+ or 22.12+ and npm.
+**For a presentation**, download the HTML file and double-click it. You only need a browser.
+
+**For the full application**, follow the [MySQL and environment setup guide](docs/BACKEND.md). Use Node.js 22.12 or newer, npm and MySQL 8.4. After creating the databases, installing packages and filling in `.env`, run the following once for a development database.
 
 ```powershell
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
-
-Open the local URL printed by Vite, normally http://localhost:5173. To build and serve the production bundle:
-
-```powershell
+npm run db:setup
+npm run db:seed
 npm run build
-npm run preview
+npm start
 ```
 
-Vite supports direct route refreshes during development and preview. A deployed static host must rewrite unknown application routes to `index.html`.
+Open [The Good Fit](http://127.0.0.1:3000). For later runs, start MySQL and run `npm start`. To develop with live reload, run `npm run dev:api` and `npm run dev` in separate terminals. Vite forwards `/api` to Express.
+
+**To explore the React source without MySQL**, run the following commands and open the local URL printed by Vite.
+
+```powershell
+npm ci
+npm run dev:mock
+```
+
+Express, Vite development and Vite preview support direct route refreshes. A separate static host needs an application fallback to `index.html` and an API proxy.
 
 ## Portable Offline Demo
 
@@ -33,7 +38,7 @@ See `docs/PORTABLE-DEMO.md` for generation, opening, storage behaviour, and `npm
 
 ## Demo Accounts
 
-Use the labelled demo buttons on `/login`, or enter these credentials normally. Every password is **`Tailor123!`**.
+These accounts are available offline and in a development database populated by `npm run db:seed`. Every password is **`Tailor123!`**. Use the demo buttons on `/login` when shown, or enter the credentials normally. Keep the fictional accounts on a local machine.
 
 | Role | Email | What To Try |
 | --- | --- | --- |
@@ -43,7 +48,7 @@ Use the labelled demo buttons on `/login`, or enter these credentials normally. 
 
 The seeded Maya customer account is `maya@thegoodfit.demo` with the same password, useful for ownership checks. All names, contacts, accounts, and addresses are fictional.
 
-Public tracking example: `/track/private-at-1001-7f9c`. `/track/expired-demo` and `/track/revoked-demo` demonstrate unavailable links. Staff can copy an order's actual private URL. Senior staff can revoke actual links.
+In the mock demo, try `/track/private-at-1001-7f9c`, `/track/expired-demo` or `/track/revoked-demo`. MySQL orders receive unique private links. Copy a link from the order details page. Senior staff can revoke links.
 
 ## Suggested Demonstration
 
@@ -56,7 +61,7 @@ Public tracking example: `/track/private-at-1001-7f9c`. `/track/expired-demo` an
 7. For a simple repair, the senior can move directly from In Progress to Ready For Collection. Record the outstanding payment under Payments, then mark Collected. Open View Confirmation to print the receipt summary.
 8. On `AT-1001`, record the fabric cut. Midnight Wool decreases physically by 3 m and its 3 m reservation is released in the same transaction. Collection cannot deduct it again.
 9. Cancel an unused fabric reservation and see its release in the inventory ledger. Consumed cloth and all payment history are retained.
-10. In Reports, review calculated totals. Reset Demo Data restores the original dataset after a confirmation. Only a senior can reset it.
+10. In Reports, review calculated totals. In the browser demo, a senior can use Reset Demo Data to restore the original dataset. The database app has no reset route.
 
 ## Routes And Page Files
 
@@ -115,7 +120,12 @@ Public tracking example: `/track/private-at-1001-7f9c`. `/track/expired-demo` an
 | `scripts/verify-browser.mjs` | Actual Playwright journeys and screenshot capture |
 | `scripts/check-appearance.mjs` | Typography and horizontal overflow checks across six browser widths |
 | `scripts/create_walkthrough.py` | Rebuild the landscape PDF from the screenshot manifest |
-| `docs/API-CONTRACT.md` | Proposed future Express request and response shapes |
+| `server/app.js`, `server/index.js` | Express routes, session handling, request validation and web startup |
+| `server/db/` | MySQL schema, connection pool, transactions and development data |
+| `server/orders/` | Order intake, visibility, production, fittings, payments and tracking |
+| `server/accounts.js`, `server/inventory.js` | Contacts, staff, catalog and stock ledger |
+| `tests/integration/`, `scripts/verify-api.mjs` | Isolated MySQL and full-stack browser tests |
+| `docs/BACKEND.md`, `docs/API-CONTRACT.md` | Database setup, verification and Express request and response shapes |
 | `docs/browser-verification.json` | Results of the latest successful browser verification |
 | `docs/responsive-verification.json` | Computed text sizes and page widths from responsive verification |
 | `docs/screenshots/manifest.json` | Page, role, route, and action for every captured screenshot |
@@ -123,7 +133,7 @@ Public tracking example: `/track/private-at-1001-7f9c`. `/track/expired-demo` an
 
 ## Business Rules And Assumptions
 
-- One shop, USD currency, centimetres, and metres with at most two decimals. Shared utilities round money and ledger results to two decimals. The future database should use `DECIMAL`, rather than floating-point columns.
+- One shop, USD currency, centimetres, and metres with at most two decimals. MySQL stores amounts and quantities as `DECIMAL` values.
 - Customer contacts are separate from login accounts. Deactivation preserves account IDs and all order references.
 - Helpers can read assigned jobs and their own unassigned intake drafts or mailed intakes. A change of assignee ends the original helper's access. Customers see their own orders. A walk-in needs a name and at least one contact method. Select an existing customer to copy measurements into a new tailoring request.
 - New service requests have no price or expected date. Only a senior approval or reasoned agreement revision writes an expected completion date. The application never estimates one from workload. Seeded relative dates are illustrative fictional historical agreements.
@@ -141,13 +151,11 @@ Public tracking example: `/track/private-at-1001-7f9c`. `/track/expired-demo` an
 - A fitting no-show keeps the job ready for a new appointment. Archiving a fabric removes it from new sales but retains existing orders and reservations. Deactivating staff flags open assignments for the senior.
 - No workload scoring or automated completion-date prediction is implemented because neither is needed for these workflows.
 
-## Future Express Connection And Limitations
+## Storage And Limitations
 
-Copy `.env.example` to `.env`. `VITE_USE_MOCK_API=true` uses localStorage. Set it to `false` and point `VITE_API_BASE_URL` at the future API when the endpoints in `docs/API-CONTRACT.md` are implemented. Restart Vite after changing environment variables. `mysql2` belongs in that future Node.js server, never in this browser project.
+The web build uses `/api` by default. Express authorizes each request against MySQL. It stores password hashes, uses signed HttpOnly session cookies, and checks status and balances inside transactions. Order, payment and inventory writes use locks and unique request keys. The shopping bag stays in the browser.
 
-This is a demonstration, not a secure authentication server. Demo passwords and the active account ID are stored locally, and a person controlling developer tools can change them. Route guards and service checks demonstrate the rules, but the back-end must independently authenticate and authorize every request and return role-filtered DTOs. Real passwords must be hashed server-side, sessions should use secure HttpOnly cookies, and tracking tokens should be stored and expired securely.
-
-localStorage provides persistence for one browser origin. This demo does not synchronize users across devices or coordinate simultaneous tabs. The future MySQL implementation must perform reservations, payments, and status changes in transactions with row locking and unique idempotency constraints. Use one demo tab at a time.
+The portable build, `npm run dev:mock` and `VITE_USE_MOCK_API=true` use mock services. Accounts and orders stay in browser storage with an in-memory fallback. Use only fictional information and one demo tab at a time. Demo data and MySQL records are independent.
 
 Images are illustrative rather than exact product swatches. Replace files in `public/images/` or edit the paths and descriptions in `seedData.js`, then reset demo data and rebuild. Image sources are recorded in `docs/ASSET-CREDITS.md`. Fonts are self-hosted, and the portable build embeds their files. No email, shipment label, actual checkout charge, or public deployment is performed.
 
@@ -159,7 +167,7 @@ npm run build
 npx playwright install chromium
 ```
 
-Start the app in one terminal. In another, use its URL:
+Use `npm run test:api` and `npm run verify:api` for database-backed checks after [configuring the test database](docs/BACKEND.md). For the frontend screenshot scripts, run `npm run dev:mock -- --host 127.0.0.1` in one terminal. In another, use its URL.
 
 ```powershell
 $env:APP_URL='http://127.0.0.1:5173'

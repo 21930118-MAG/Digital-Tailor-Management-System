@@ -6,6 +6,7 @@ import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useCart } from "../../contexts/CartContext.jsx";
 import { reportService } from "../../services/reportService.js";
 import { authService } from "../../services/authService.js";
+import { apiConfig } from "../../services/apiClient.js";
 import {
   PageHeading,
   useData,
@@ -236,27 +237,29 @@ export default function Reports() {
             </section>
           </>
         )}
-        <section className="panel reset-panel">
-          <div>
-            <h3>Reset Demo Data</h3>
-            <p>
-              Restore the fictional starting records. This replaces all saved
-              demo transactions in this browser.
-            </p>
-          </div>
-          <ConfirmButton
-            title="Reset The Studio Demo"
-            message="All saved demo customers, accounts, orders, and stock changes will be replaced with the initial dataset. This cannot be undone."
-            onConfirm={async () => {
-              await authService.reset();
-              clear();
-              navigate("/login", { replace: true });
-              await logout();
-            }}
-          >
-            Reset Demo Data
-          </ConfirmButton>
-        </section>
+        {apiConfig.useMock && (
+          <section className="panel reset-panel">
+            <div>
+              <h3>Reset Demo Data</h3>
+              <p>
+                Restore the fictional starting records. This replaces all saved
+                demo transactions in this browser.
+              </p>
+            </div>
+            <ConfirmButton
+              title="Reset The Studio Demo"
+              message="All saved demo customers, accounts, orders, and stock changes will be replaced with the initial dataset. This cannot be undone."
+              onConfirm={async () => {
+                await authService.reset();
+                clear();
+                navigate("/login", { replace: true });
+                await logout();
+              }}
+            >
+              Reset Demo Data
+            </ConfirmButton>
+          </section>
+        )}
       </DataState>
     </>
   );

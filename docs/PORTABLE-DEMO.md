@@ -29,7 +29,7 @@ Use the labelled demo buttons on Sign In, or use `customer@thegoodfit.demo`, `he
 
 - All public pages, customer pages, helper workflows, and senior management pages are included.
 - The banner shows whether this browser saves changes for this file. A temporary demo loses changes when you close or refresh the tab. Moving an earlier demo from the project root to the presentation folder can start a separate set of records.
-- The portable build always uses mock services, even if the development environment selects the future HTTP API. No back-end or internet request is required.
+- The portable build always uses mock services, even when the web app uses Express and MySQL. Reset Demo Data changes this demo alone. No server or internet request is required.
 - Hash routes keep navigation inside the same HTML file. The normal web build continues to use browser-history routes.
 - Order tracking links use the actual file's path plus `#/track/<token>`. Copy Tracking Link provides a clickable Open Private Tracking link as well, including when the clipboard API is unavailable. The tracking form accepts either the full local URL or the code.
 - Browser storage is used when allowed. If access is blocked or the storage quota is exceeded, the application continues with in-memory records for that open page. Login, switching demo roles, orders, tracking, and stock changes work in this mode.
