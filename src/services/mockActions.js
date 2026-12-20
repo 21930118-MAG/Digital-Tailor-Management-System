@@ -25,7 +25,21 @@ import { balance, netPaid, fabricTotal, today } from "../utils/formatters.js";
 import { positive, required, email, validDay } from "../utils/validators.js";
 const id = (prefix) => prefix + "-" + crypto.randomUUID();
 const stamp = () => new Date().toISOString();
-const safeAccount = (a) => (a ? (({ password, ...rest }) => rest)(a) : null);
+const safeAccount = (a) =>
+  a ? (({ password, avatar, phone, ...rest }) => rest)(a) : null;
+function ownAccount(data, account) {
+  if (!account) return null;
+  const customer = data.customers.find((c) => c.id === account.customerId);
+  return {
+    ...safeAccount(account),
+    phone: customer?.phone ?? account.phone ?? "",
+    avatar: account.avatar ?? null,
+  };
+}
+function verifyCurrent(account, password) {
+  if (account.password !== password)
+    throw new Error("The current password is incorrect.");
+}
 function history(order, actor, action, note = "", changes = {}) {
   order.history.push({
     id: id("h"),
@@ -206,9 +220,13 @@ function recordPayment(o, actor, { amount, kind, method, reference }) {
   history(o, actor, kind + " Recorded", `${value} by ${method}`);
 }
 export const mockActions = {
-  session: () => safeAccount(currentAccount()),
+  session: () => {
+    const data = readStore();
+    return ownAccount(data, currentAccount(data));
+  },
   login: (input) => {
-    const account = readStore().accounts.find(
+    const data = readStore();
+    const account = data.accounts.find(
       (a) =>
         a.email === input.email.toLowerCase().trim() &&
         a.password === input.password &&
@@ -219,8 +237,61 @@ export const mockActions = {
         "Email or password is incorrect, or this account is inactive.",
       );
     storage.setItem(SESSION_KEY, account.id);
-    return safeAccount(account);
+    return ownAccount(data, account);
   },
+  profile: (input) =>
+    transaction((data, actor) => {
+      requireRole(actor, ["customer", "helper", "senior"]);
+      const name = required(input.name, "Full name");
+      const address = email(input.email);
+      const phone = input.phone.trim();
+      if (name.length > 150 || address.length > 254)
+        throw new Error("Please shorten the name or email address.");
+      if (
+        phone &&
+        (phone.length > 40 ||
+          !/^\+?[\d\s().-]+$/.test(phone) ||
+          phone.replace(/\D/g, "").length < 6)
+      )
+        throw new Error("Invalid phone number.");
+      const changed = address !== actor.email;
+      if (changed) {
+        verifyCurrent(actor, input.currentPassword);
+        if (data.accounts.some((a) => a.email === address))
+          throw new Error("This email is already in use.");
+      }
+      const customer = data.customers.find((c) => c.id === actor.customerId);
+      if (customer) {
+        customer.phone = phone;
+        customer.name = name;
+        if (changed) customer.email = address;
+      } else actor.phone = phone;
+      if (input.avatar !== undefined) {
+        if (
+          input.avatar !== null &&
+          (!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(
+            input.avatar,
+          ) ||
+            input.avatar.length > 90000)
+        )
+          throw new Error("Use a JPEG profile photo.");
+        actor.avatar = input.avatar;
+      }
+      actor.name = name;
+      actor.email = address;
+      return ownAccount(data, actor);
+    }),
+  password: ({ currentPassword, newPassword }) =>
+    transaction((data, actor) => {
+      requireRole(actor, ["customer", "helper", "senior"]);
+      verifyCurrent(actor, currentPassword);
+      if (!newPassword || newPassword.length < 8 || newPassword.length > 128)
+        throw new Error("Use 8 to 128 characters.");
+      if (newPassword === actor.password)
+        throw new Error("Choose a different password.");
+      actor.password = newPassword;
+      return ownAccount(data, actor);
+    }),
   logout: () => storage.removeItem(SESSION_KEY),
   register: (input) =>
     transaction((data) => {
@@ -241,7 +312,7 @@ export const mockActions = {
       };
       data.accounts.push(account);
       storage.setItem(SESSION_KEY, account.id);
-      return safeAccount(account);
+      return ownAccount(data, account);
     }),
   catalog: () => {
     const d = readStore();

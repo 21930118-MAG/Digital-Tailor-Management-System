@@ -29,6 +29,22 @@ export async function installSchema(pool) {
     .map((s) => s.trim())
     .filter(Boolean))
     await pool.query(statement);
+  await upgradeProfileColumns(pool);
+}
+
+// Existing installations keep the same accounts, IDs and relationships.
+export async function upgradeProfileColumns(pool) {
+  const columns = await query(
+    pool,
+    "SELECT COLUMN_NAME AS fieldName FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='user_accounts'",
+  );
+  const existing = new Set(columns.map((c) => c.fieldName));
+  const additions = [];
+  if (!existing.has("staff_phone"))
+    additions.push("ADD COLUMN staff_phone VARCHAR(40) NOT NULL DEFAULT ''");
+  if (!existing.has("avatar")) additions.push("ADD COLUMN avatar MEDIUMBLOB");
+  if (additions.length)
+    await pool.query("ALTER TABLE user_accounts " + additions.join(", "));
 }
 
 export async function isEmpty(db) {

@@ -105,11 +105,25 @@
     "action": "Choose optional mailed intake; garment arrival is required."
   },
   {
+    "file": "15a-customer-account.png",
+    "title": "Customer Account",
+    "role": "Customer",
+    "route": "/account",
+    "action": "Keep contact details current and manage the photo and password."
+  },
+  {
     "file": "16-helper-dashboard.png",
     "title": "Helper Dashboard",
     "role": "Helper Tailor",
     "route": "/staff",
     "action": "View assigned work and authorized intakes."
+  },
+  {
+    "file": "16a-staff-account.png",
+    "title": "Staff Account",
+    "role": "Helper and senior tailors",
+    "route": "/staff/account",
+    "action": "Open My Account from the staff sidebar to update personal details."
   },
   {
     "file": "17-helper-intake.png",
@@ -250,6 +264,13 @@
     "role": "Senior Tailor / Admin",
     "route": "/staff/users",
     "action": "Manage roles and activation while protecting the final senior."
+  },
+  {
+    "file": "36a-customer-search.png",
+    "title": "Find A Customer",
+    "role": "Senior Tailor / Admin",
+    "route": "/staff/orders/new",
+    "action": "Search by name, phone or email. Select a contact before copying earlier measurements."
   },
   {
     "file": "37-counter-sale.png",

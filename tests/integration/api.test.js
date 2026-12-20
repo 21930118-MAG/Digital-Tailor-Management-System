@@ -152,6 +152,101 @@ test("MySQL studio", async (t) =>
       },
     );
     await t.test(
+      "profile edits stay private, update linked contacts and revoke older sessions",
+      async () => {
+        const peer = client(url);
+        const own = client(url);
+        const details = {
+          name: "Updated Profile",
+          phone: "71123456",
+          email: "profile@test.example",
+        };
+        await own("/auth/profile", details, 401);
+        const user = await own("/auth/register", {
+          name: "Original",
+          email: "profile@test.example",
+          password: "Original123!",
+        });
+        await peer("/auth/login", {
+          email: user.email,
+          password: "Original123!",
+        });
+        await own("/auth/profile", { ...details, role: "senior" }, 400);
+        await own("/auth/profile", { ...details, phone: "invalid" }, 400);
+        const saved = await own("/auth/profile", details);
+        assert.equal(saved.phone, details.phone);
+        assert.equal(saved.role, "customer");
+        const contact = (await senior("/customers/search?q=71123456")).items[0];
+        assert.equal(contact.id, user.customerId);
+        assert.equal(contact.name, details.name);
+        await own(
+          "/auth/profile",
+          {
+            ...details,
+            email: "customer@thegoodfit.demo",
+            currentPassword: "Original123!",
+          },
+          409,
+        );
+        await own(
+          "/auth/profile",
+          {
+            ...details,
+            email: "new@test.example",
+            currentPassword: "incorrect",
+          },
+          403,
+        );
+        await own("/auth/profile", {
+          ...details,
+          email: "new@test.example",
+          currentPassword: "Original123!",
+        });
+        assert.equal(await peer("/auth/session"), null);
+        await peer("/auth/login", {
+          email: "new@test.example",
+          password: "Original123!",
+        });
+        const change = {
+          currentPassword: "Original123!",
+          newPassword: "NewPassword!1",
+        };
+        await own(
+          "/auth/password",
+          { ...change, currentPassword: "not right" },
+          403,
+        );
+        await own("/auth/password", change);
+        assert.equal(await peer("/auth/session"), null);
+        assert.equal((await own("/auth/session")).id, user.id);
+        await peer(
+          "/auth/login",
+          { email: "new@test.example", password: "Original123!" },
+          401,
+        );
+        await peer("/auth/login", {
+          email: "new@test.example",
+          password: "NewPassword!1",
+        });
+        for (const request of [helper, senior]) {
+          const account = await request("/auth/session");
+          const updated = await request("/auth/profile", {
+            name: account.name,
+            phone: "70123456",
+            email: account.email,
+          });
+          assert.equal(updated.phone, "70123456");
+          assert.equal(updated.role, account.role);
+          assert.equal(Object.hasOwn(updated, "password_hash"), false);
+        }
+        assert.ok(
+          (await senior("/staff")).every(
+            (u) => !("phone" in u || "avatar" in u),
+          ),
+        );
+      },
+    );
+    await t.test(
       "customer intake, revisions, helper work, fittings, payment, collection and private tracking",
       async () => {
         const original = await stock();

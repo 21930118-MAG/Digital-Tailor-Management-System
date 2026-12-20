@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS user_accounts (
   email VARCHAR(254) NOT NULL UNIQUE,
   name VARCHAR(150) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  staff_phone VARCHAR(40) NOT NULL DEFAULT '',
+  avatar MEDIUMBLOB,
   role ENUM('customer','helper','senior') NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   session_version INT UNSIGNED NOT NULL DEFAULT 1,

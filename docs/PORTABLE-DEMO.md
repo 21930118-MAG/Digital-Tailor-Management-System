@@ -28,6 +28,7 @@ Use the labelled demo buttons on Sign In, or use `customer@thegoodfit.demo`, `su
 ## Presentation Behaviour
 
 - All public pages, customer pages, helper workflows, and senior management pages are included.
+- My Account is available from customer initials or the mobile menu and from the staff sidebar. The demo keeps profile edits and photos in its own browser storage. Use fictional passwords. Enter changed credentials manually because the shortcuts use the original logins.
 - The banner shows whether this browser saves changes for this file. A temporary demo loses changes when you close or refresh the tab. Moving an earlier demo from the project root to the presentation folder can start a separate set of records.
 - The portable build always uses mock services, even when the web app uses Express and MySQL. Reset Demo Data changes this demo alone. No server or internet request is required.
 - Hash routes keep navigation inside the same HTML file. The normal web build continues to use browser-history routes.

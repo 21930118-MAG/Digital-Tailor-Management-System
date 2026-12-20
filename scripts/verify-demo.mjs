@@ -203,6 +203,20 @@ async function run(memoryOnly) {
       "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
     );
 
+    await page.getByRole("link", { name: "My Account", exact: true }).click();
+    await page.getByLabel("Phone", { exact: true }).fill("76543218");
+    await page.getByRole("button", { name: "Save Profile" }).click();
+    await page.getByText("Changes saved successfully.").waitFor();
+    await go("/my-orders");
+    await go("/account");
+    assert.equal(
+      await page.getByLabel("Phone", { exact: true }).inputValue(),
+      "76543218",
+    );
+    await page.getByLabel("Phone", { exact: true }).fill("+961 70 555 014");
+    await page.getByRole("button", { name: "Save Profile" }).click();
+    await page.getByText("Changes saved successfully.").waitFor();
+    pass("My Account edits and restores the customer phone without a server");
     await go("/fabrics");
     await page
       .locator(".catalog-card")

@@ -15,6 +15,8 @@ import {
 } from "./common.js";
 import {
   sessionAccount,
+  ownProfile,
+  changeAccount,
   authenticate,
   logout,
   staff,
@@ -131,13 +133,25 @@ export function createApp(pool, config) {
   };
   api.get(
     "/auth/session",
-    route(null, ({ db, session }) => sessionAccount(db, session)),
+    route(null, async ({ db, session }) =>
+      ownProfile(db, await sessionAccount(db, session)),
+    ),
   );
   const authLimit = limit(20, 15 * 60 * 1000);
   for (const action of ["login", "register"]) {
     api.post("/auth/" + action, authLimit, async (req, res) => {
       const result = await transaction(pool, (db) =>
         authenticate(db, req.body, action === "register"),
+      );
+      req.session = result.session;
+      res.json(result.account);
+    });
+  }
+  const settingsLimit = limit(20, 15 * 60 * 1000);
+  for (const action of ["profile", "password"]) {
+    api.post("/auth/" + action, settingsLimit, async (req, res) => {
+      const result = await transaction(pool, (db) =>
+        changeAccount(db, req.session, req.body, action === "password"),
       );
       req.session = result.session;
       res.json(result.account);

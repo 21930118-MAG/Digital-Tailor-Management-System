@@ -133,6 +133,44 @@ await withStudio(async (url, pool) => {
     await senior.goto(url + "/staff/reports");
     await senior.getByRole("heading", { name: "The Studio Report" }).waitFor();
     assert.equal(await senior.getByText("Reset Demo Data").count(), 0);
+    for (const page of [buyer, helper, senior]) {
+      await page.getByRole("link", { name: "My Account", exact: true }).click();
+      await page.getByRole("heading", { name: "My Account" }).waitFor();
+    }
+    await buyer.getByLabel("Phone", { exact: true }).fill("70123400");
+    await buyer
+      .getByLabel("Profile Photo")
+      .setInputFiles("public/images/denim.jpg");
+    await buyer.getByRole("button", { name: "Remove Photo" }).waitFor();
+    await buyer.getByRole("button", { name: "Save Profile" }).click();
+    await buyer.getByText("Changes saved successfully.").waitFor();
+    await buyer.reload();
+    assert.equal(
+      await buyer.getByLabel("Phone", { exact: true }).inputValue(),
+      "70123400",
+    );
+    assert.equal(
+      await buyer.locator(".profile-picture img").evaluate(async (img) => {
+        await img.decode();
+        return img.naturalWidth;
+      }),
+      192,
+    );
+    await buyer.getByRole("button", { name: "Remove Photo" }).click();
+    await buyer.getByRole("button", { name: "Save Profile" }).click();
+    await buyer.getByText("Changes saved successfully.").waitFor();
+    await buyer.reload();
+    await buyer.getByRole("button", { name: "Add Photo" }).waitFor();
+    await helper
+      .getByLabel("Current Password", { exact: true })
+      .fill("Tailor123!");
+    await helper.getByLabel("New Password", { exact: true }).fill("Helper456!");
+    await helper.getByLabel("Confirm New Password").fill("Helper456!");
+    await helper.getByRole("button", { name: "Update Password" }).click();
+    await helper.getByText("Changes saved successfully.").waitFor();
+    console.log(
+      "PASS All roles access My Account, customer photo and phone persist, helper updates password",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "PASS Stock changes are saved in MySQL and database reports omit demo reset",

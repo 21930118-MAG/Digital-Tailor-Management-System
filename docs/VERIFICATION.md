@@ -4,9 +4,9 @@
 
 The backend was tested using MySQL Community Server 8.4.11 and the twelve-table InnoDB schema. [The backend guide](BACKEND.md) describes setup and how to repeat the checks.
 
-- `npm run test:api` runs six scenarios against a separate, empty MySQL database. They cover registration, role and ownership rules, contact creation, approval, reassignment, scheduling, measurement history, payments, refunds, collection, tracking expiry and revocation, stock, design changes and staff access.
+- `npm run test:api` runs eight scenarios against a separate, empty MySQL database. They cover registration, profile updates, password changes, session invalidation, customer search, role and ownership rules, contact creation, approval, reassignment, scheduling, measurement history, payments, refunds, collection, tracking expiry and revocation, stock, design changes and staff access.
 - The transaction checks submit competing fabric reservations and competing payments. Exactly one succeeds when the two together exceed availability or balance. A failed multi-line counter order leaves the contact count and fabric ledger unchanged.
-- `npm run verify:api` runs the built React application through Express in Chromium. Four separate sessions demonstrate a customer request, senior approval, helper progress and guest tracking. SQL reads confirm the order and fractional delivery. Reports exclude the demo reset action.
+- `npm run verify:api` runs the built React application through Express in Chromium. Four separate sessions demonstrate a customer request, senior approval, helper progress and guest tracking. SQL reads confirm the selected customer, order and fractional delivery. All roles open My Account. A photo and phone number persist after refresh, the photo can be removed and a helper can change their password. Reports exclude the demo reset action.
 
 ## Frontend Demo
 
@@ -15,16 +15,16 @@ Verification was performed against the actual Vite production bundle served loca
 ## Passed Checks
 
 - `npm run build`: production bundle created successfully.
-- `npm test` covers 31 focused cases including permissions, financial entries, stock, earlier data formats, storage errors and local tracking URLs.
-- `npm run verify:browser` runs 26 checks in Chromium and saves 46 screenshots. The verification report includes any uncaught browser errors.
-- `node scripts/check-appearance.mjs` checks 72 page and viewport combinations at 320, 390, 768, 1024, 1280 and 1440 px. It also checks 366 field focus states. Tables use 16 px text and scroll inside their containers.
+- `npm test` covers 33 focused cases including account changes, permissions, financial entries, stock, earlier data formats, storage errors and local tracking URLs.
+- `npm run verify:browser` runs 27 checks in Chromium and saves 49 screenshots. The verification report includes any uncaught browser errors.
+- `node scripts/check-appearance.mjs` checks 84 page and viewport combinations at 320, 390, 768, 1024, 1280 and 1440 px. It also checks 450 field focus states. Tables use 16 px text and scroll inside their containers.
 - Desktop viewport: 1440 × 960. Mobile viewport: 390 × 844.
 
 ## Portable Offline Build
 
 `npm run build:demo` produces `presentation/Digital-Tailor-Demo.html`. `npm run verify:demo` tested that actual artifact through a `file://` URL with the browser offline before it loaded. A second run tested a byte-identical copy in a folder with spaces, with access to localStorage blocked.
 
-Both runs passed 15 checks each, for 30 offline checks. These include the storage notice, login and role switching, customer requests, fractional fabric checkout, helper intake, senior approval, file-compatible tracking links, reservation/consumption/cancellation movements, fractional deliveries, page navigation, mobile staff navigation, and Reset Demo Data. The persistent run also checked refresh persistence. All three font families and catalog images loaded from embedded data, with zero HTTP requests, zero supporting local-file requests, and no uncaught JavaScript errors.
+Both runs passed 16 checks each, for 32 offline checks. These include the storage notice, login and role switching, account phone updates, customer search, measurement copying and clearing, customer requests, fractional fabric checkout, helper intake, senior approval, file-compatible tracking links, stock movements, fractional deliveries, page navigation, mobile staff navigation and Reset Demo Data. The persistent run also checked refresh persistence. All three font families and catalog images loaded from embedded data, with zero HTTP requests, zero supporting local-file requests and no uncaught JavaScript errors.
 
 `docs/portable-demo/verification.json` records the artifact's SHA-256 hash, file size, tested file URLs, resource checks, and individual results. Screenshots from both modes are saved beside it. Generation and presentation instructions are in `docs/PORTABLE-DEMO.md`.
 
@@ -58,6 +58,7 @@ The exact successful browser run time, local URL, check names, and screenshot co
 24. Creating a staff account and disabling a helper flagged open assignments. Reactivation cleared the warning.
 25. An agreement revision preserved the earlier date and reason. Revoking an actual link hid the order summary.
 26. A registration error preserved entered data. The corrected account could navigate back and forward through an unknown-order screen.
+27. Customers and staff opened My Account from their own navigation.
 
 The script also captures public services, catalogs, checkout, login, registration, customer pages, staff management screens, invalid/expired/revoked tracking, access denial, and not-found states. It exercises catalog filters and customer measurement entry. Screenshots represent real saved application states.
 

@@ -6,5 +6,9 @@ export const authService = {
   register: (input) =>
     apiCall("/auth/register", "POST", input, () => m.register(input)),
   logout: () => apiCall("/auth/logout", "POST", {}, m.logout),
+  profile: (input) =>
+    apiCall("/auth/profile", "POST", input, () => m.profile(input)),
+  password: (input) =>
+    apiCall("/auth/password", "POST", input, () => m.password(input)),
   reset: () => apiCall("/demo/reset", "POST", {}, m.reset),
 };

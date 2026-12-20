@@ -72,6 +72,43 @@ const approved = () => {
 };
 const switchRole = (role) =>
   service.login({ email: demoLogins[role].email, password: "Tailor123!" });
+test("each demo role can edit its own details and password without changing privileges", () => {
+  for (const role of ["customer", "helper", "senior"]) {
+    reset(role);
+    const old = service.session();
+    const input = {
+      name: "Updated Name",
+      phone: "70000000",
+      email: "updated@thegoodfit.demo",
+    };
+    assert.throws(() =>
+      service.profile({ ...input, currentPassword: "incorrect" }),
+    );
+    assert.equal(service.session().email, old.email);
+    const saved = service.profile({
+      ...input,
+      currentPassword: "Tailor123!",
+      role: "senior",
+    });
+    assert.equal(saved.role, role);
+    assert.equal(saved.id, old.id);
+    assert.equal(saved.phone, input.phone);
+    if (role === "customer")
+      assert.equal(readStore().customers[0].name, input.name);
+    service.password({
+      currentPassword: "Tailor123!",
+      newPassword: "NewPass123!",
+    });
+    service.logout();
+    assert.throws(() =>
+      service.login({ email: input.email, password: "Tailor123!" }),
+    );
+    assert.equal(
+      service.login({ email: input.email, password: "NewPass123!" }).id,
+      old.id,
+    );
+  }
+});
 test("Helper mail intake requires receipt and reassignment ends creator access", () => {
   reset("helper");
   const order = service.createOrder({

@@ -107,13 +107,13 @@ image('01-home.png',680,94,854,620)
 text('Digital Tailor',64,650,57,DARK,True)
 text('Management',64,581,57,DARK,True)
 text('Front-End Walkthrough',68,510,28,PURPLE)
-paragraph('One studio. Three roles. Every piece of the journey, thoughtfully connected.',68,434,510,24,TEXT,39)
-paragraph('Portable Offline Demo Included\nReact + Vite / Persistent Mock Services\nActual Desktop And Mobile Screenshots\nLandscape Presentation / December 2026',68,278,530,17,MUTED,32)
+paragraph('LIU, Al Khyara - West Bekaa. Follow a request from intake to collection with the customer and both tailors.',68,434,510,24,TEXT,39)
+paragraph('Portable Offline Demo Included\nReact + Vite / Express + MySQL\nActual Desktop And Mobile Screenshots\nLandscape Presentation / December 2026',68,278,530,17,MUTED,32)
 text('FROM FIRST IDEA TO FINAL COLLECTION',68,117,11,PURPLE,True)
 coverage['/']=[page];c.showPage()
 
-start('A Place For Everyone.',label='ROLES & DEMO ACCESS',subtitle='Navigation, route guards, and mock service actions all apply role rules.')
-roles=[('Public & Customer','Browse designs and fabrics. Submit requests, purchase by the metre, and follow only your own orders.','customer@thegoodfit.demo'),('Helper Tailor','Record shop intakes, measurements, garment arrivals, permitted progress, and fitting feedback.','sulaiman.hawwa@thegoodfit.demo'),('Senior Tailor / Admin','Approve work and manually agree dates. Manage payments, final release, inventory, reports, and staff.','mahmoud.ag@thegoodfit.demo')]
+start('A Place For Everyone.',label='ROLES & DEMO ACCESS',subtitle='Starter accounts for the offline demo and the seeded MySQL application.')
+roles=[('Public & Customer','Browse designs and fabrics. Submit requests, purchase by the metre, and follow only your own orders.','customer@thegoodfit.demo'),('Sulaiman Hawwa / Helper Tailor','Record shop intakes, measurements, garment arrivals, permitted progress, and fitting feedback.','sulaiman.hawwa@thegoodfit.demo'),('Mahmoud A.G. / Senior Tailor','Approve work and manually agree dates. Manage payments, final release, inventory, reports, and staff.','mahmoud.ag@thegoodfit.demo')]
 for i,(title,body,email) in enumerate(roles):
     y=666-i*183
     text(f'0{i+1}',64,y,14,GOLD,True);text(title,110,y,23,PURPLE,True)
@@ -121,7 +121,7 @@ for i,(title,body,email) in enumerate(roles):
     text(email,110,y-115,15,TEXT)
 image('07-login.png',805,126,730,562)
 text('Login / Public / /login / Choose A Demo Account',805,105,13,MUTED)
-text('Password For All Demo Accounts: Tailor123!',805,78,15,PURPLE,True)
+text('Starter password for all roles   Tailor123!',805,78,15,PURPLE,True)
 coverage['/login']=[page];c.showPage()
 
 single('A Thoughtful Welcome.','01-home',['Choose a service from the first screen.','Public navigation connects the studio, catalogs, requests, and private tracking.','The same visual identity carries into the staff workspace.'])
@@ -129,9 +129,11 @@ pair('A Service And A Starting Point.',['02-services','03-designs'])
 pair('Choose The Cloth. Keep The Details.',['04-fabrics','05-cart'])
 pair('A Fabric Order, Confirmed.',['09-checkout','10-fabric-confirmation'],{'10-fabric-confirmation':'2.5 m is reserved. The price is $60 at $24/m. Pay and collect at the studio.'})
 pair('A Personal Account, A Clear Entry.',['06-checkout-login','08-register'])
+pair('My Account For Every Role.',['15a-customer-account','16a-staff-account'],{'15a-customer-account':'Choose your initials or mobile menu to change your name, phone, email or photo.','16a-staff-account':'Open My Account in the sidebar. Confirm your current password to change your email or password.'})
 pair('Tell Us What You Have In Mind.',['11-tailoring-request','15-repair-request'])
 pair('Your Order Has A Home.',['12-my-orders','13-customer-order'])
 single('A Workbench For The Helper.','16-helper-dashboard',['Only assigned jobs and authorized intakes are listed.','Senior management destinations are absent from helper navigation.','The same service checks apply even when a direct URL is entered.'])
+single('Find A Customer.','36a-customer-search',['Search by name, phone digits or email. Check the contact details to distinguish similar names.','Select a customer to load measurements from orders you can access.','Change Customer clears copied measurements before you select a different contact.'])
 single('A Shop Visit, Without A Login.','17-helper-intake',['Choose an existing customer or create a contact in the intake form.','The helper saves a Draft. No account or password is created for the contact.','An agreed price and expected date remain pending for senior review.'])
 single('The Studio, At A Glance.','19-senior-dashboard',['Active orders, fittings, balances, overdue jobs, and stock warnings come from stored records.','Attention cards link to the relevant order or fabric.','No workload indicator calculates a completion date.'])
 single('Every Piece, In One Place.','20-staff-orders',['Search order references, customers, and garments.','Filter by status, service type, source, assigned tailor, and expected date.','Helper results are scoped independently by the mock service.'])
@@ -159,7 +161,7 @@ text('TRACKING ENTRY',64,686,12,PURPLE,True)
 paragraph('Open /track to enter a code or paste a private link. Contact information, measurements, payment data, and internal work notes are never included in the public response.',64,652,1450,19,MUTED,30)
 coverage.setdefault('/track',[]).append(page);c.showPage()
 
-start('The Right Access, At Every Door.',label='ACCESS & RECOVERY',subtitle='Checks are applied by routes and mock actions. The future server must enforce these rules independently.')
+start('The Right Access, At Every Door.',label='ACCESS & RECOVERY',subtitle='The server checks role and order access on each request. The offline demo applies the same rules in the browser.')
 for i,key in enumerate(['18-helper-route-denied','14-cross-customer-denied','40-not-found']):
     s=record(key);x=64+i*502
     image(s['file'],x,291,468,312)
@@ -193,9 +195,9 @@ coverage['/'].append(page)
 c.showPage()
 
 start('Find Every Page.',label='ROUTE COVERAGE INDEX',subtitle='Page numbers refer to this presentation. Dynamic routes use :parameter notation.')
-route_order=['/','/services','/designs','/fabrics','/cart','/checkout','/request-order','/request-order?type=repair','/track','/track/:token','/login','/register','/my-orders','/my-orders/:orderId','/staff','/staff/orders','/staff/orders/new','/staff/orders/:orderId','/staff/customers','/staff/customers/:customerId','/staff/fittings','/staff/designs','/staff/inventory','/staff/inventory/:fabricId','/staff/reports','/staff/users','/access-denied','/*']
+route_order=['/','/services','/designs','/fabrics','/cart','/checkout','/request-order','/request-order?type=repair','/track','/track/:token','/login','/register','/account','/my-orders','/my-orders/:orderId','/staff','/staff/orders','/staff/orders/new','/staff/orders/:orderId','/staff/customers','/staff/customers/:customerId','/staff/fittings','/staff/designs','/staff/inventory','/staff/inventory/:fabricId','/staff/reports','/staff/users','/staff/account','/access-denied','/*']
 for i,route in enumerate(route_order):
-    column=i//14;row=i%14;x=64+column*760;y=690-row*41
+    column=i//15;row=i%15;x=64+column*760;y=690-row*39
     pages=coverage.get(route,[])
     if route=='/staff/orders/:orderId':pages+=coverage.get('/staff/orders/AT-1003',[])
     c.setStrokeColor(BORDER);c.line(x,y-14,x+704,y-14)
@@ -215,12 +217,12 @@ text(f"{len(checks['checks'])} Browser Checks / {checks['screenshots']} Actual S
 paragraph('The focused domain test suite additionally checks ledger rollback, duplicate payment keys, final senior protection, ownership, measurement history, and date revision reasons.',64,179,704,17,MUTED,28)
 c.setFillColor(WHITE);c.setStrokeColor(BORDER);c.roundRect(854,115,682,585,14,fill=1,stroke=1)
 text('Run The Project',890,646,27,TEXT,True)
-paragraph('npm install\nnpm run dev\nnpm run build:demo',890,596,580,22,PURPLE,39,True)
-text('Connect The Future Server',890,479,23,TEXT,True)
-paragraph('VITE_USE_MOCK_API=false\nVITE_API_BASE_URL=http://localhost:3000/api',890,439,580,17,PURPLE,30)
-paragraph('The API contract documents request and response shapes for the later Express/mysql2 back-end. Server authorization and transactional stock checks remain essential.',890,350,580,18,MUTED,29)
+paragraph('npm ci\nnpm run build\nnpm start',890,596,580,22,PURPLE,39,True)
+text('First MySQL Setup',890,479,23,TEXT,True)
+paragraph('npm run db:setup\nnpm run db:seed',890,439,580,17,PURPLE,30)
+paragraph('Before the first build, follow docs/BACKEND.md to configure MySQL and .env. Seed only an empty local demo database. For browser-only development, use npm run dev:mock.',890,350,580,18,MUTED,29)
 text('Main Files',890,226,21,TEXT,True)
-paragraph('README.md / docs/API-CONTRACT.md\nsrc/pages / src/services / src/mocks\npresentation/Digital-Tailor-Demo.html / docs/PORTABLE-DEMO.md',890,190,585,16,MUTED,27)
+paragraph('README.md / docs/BACKEND.md / docs/API-CONTRACT.md\nsrc/pages / src/services / server/db\npresentation/Digital-Tailor-Demo.html',890,190,585,16,MUTED,27)
 c.showPage();c.save()
 
 # Validate page count/text, then render representative pages for a visual check.
@@ -235,7 +237,7 @@ try:
         assert sheet.rect.width > sheet.rect.height
         assert all(sheet.rect.contains(pymupdf.Rect(word[:4])) for word in sheet.get_text('words'))
     preview=ROOT/'tmp/pdfs';preview.mkdir(parents=True,exist_ok=True)
-    for index in [0,2,13,19,24,len(pdf)-2,len(pdf)-1]:
+    for index in [0,1,7,12,14,21,26,len(pdf)-2,len(pdf)-1]:
         if index<len(pdf):pdf[index].get_pixmap(matrix=pymupdf.Matrix(.7,.7)).save(str(preview/f'page-{index+1:02}.png'))
     print(f'Created and validated {len(pdf)} landscape pages: {output}')
 except ImportError:

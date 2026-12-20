@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-20T18:25:39.116Z",
+  "checkedAt": "2026-12-20T18:31:40.954Z",
   "sourceFile": "presentation/Digital-Tailor-Demo.html",
-  "sha256": "7d68f5f91e66d0349d734dc291f40092ab8745be78a55b67a0ae8015d46e7568",
-  "bytes": 3341145,
+  "sha256": "f011653086ac966aacefaea614694a54a9d543f9c118f1599fbf8fb52a44fec6",
+  "bytes": 3349213,
   "internetDisabled": true,
   "runs": [
     {
@@ -12,6 +12,7 @@
         "The displayed persistence notice matches the available storage mode",
         "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
         "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
+        "My Account edits and restores the customer phone without a server",
         "Customer orders 2.5 metres of fabric and receives a confirmation",
         "Helper searches by phone, copies and clears measurements, then saves a walk-in intake",
         "Helper cannot open senior-only inventory through a direct hash route",
@@ -52,6 +53,7 @@
         "The displayed persistence notice matches the available storage mode",
         "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
         "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
+        "My Account edits and restores the customer phone without a server",
         "Customer orders 2.5 metres of fabric and receives a confirmation",
         "Helper searches by phone, copies and clears measurements, then saves a walk-in intake",
         "Helper cannot open senior-only inventory through a direct hash route",

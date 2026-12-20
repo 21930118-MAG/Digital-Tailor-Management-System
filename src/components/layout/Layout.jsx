@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ClipboardList,
   Users,
+  UserRound,
   CalendarDays,
   Palette,
   Layers3,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useCart } from "../../contexts/CartContext.jsx";
+import Avatar from "../ui/Avatar.jsx";
 function StorageStatus() {
   const temporary = useSyncExternalStore(
     storage.subscribe,
@@ -53,6 +55,12 @@ export function PublicLayout() {
     { items } = useCart(),
     [open, setOpen] = useState(false),
     navigate = useNavigate();
+  const accountPath =
+    account?.role === "customer" ? "/account" : "/staff/account";
+  async function signOut() {
+    navigate("/", { replace: true });
+    await logout();
+  }
   return (
     <>
       <div className="announcement">
@@ -103,6 +111,20 @@ export function PublicLayout() {
                 : "Staff Workspace"
               : "Sign In"}
           </NavLink>
+          {account && (
+            <>
+              <NavLink className="mobile-account-link" to={accountPath}>
+                My Account
+              </NavLink>
+              <button
+                type="button"
+                className="mobile-signout"
+                onClick={signOut}
+              >
+                Sign Out
+              </button>
+            </>
+          )}
         </nav>
         <div className="header-actions">
           <Link
@@ -121,13 +143,18 @@ export function PublicLayout() {
               >
                 {account.role === "customer" ? "My Orders" : "Staff Workspace"}
               </Link>
+              <Link
+                className="account-link"
+                to={accountPath}
+                title="My Account"
+                aria-label="My Account"
+              >
+                <Avatar account={account} />
+              </Link>
               <button
                 className="icon-button"
                 aria-label="Sign Out"
-                onClick={async () => {
-                  navigate("/", { replace: true });
-                  await logout();
-                }}
+                onClick={signOut}
               >
                 <LogOut size={18} />
               </button>
@@ -195,6 +222,10 @@ export function StaffLayout() {
                 {to === "/staff/orders" && <span className="nav-dot" />}
               </NavLink>
             ))}
+          <NavLink to="/staff/account" onClick={() => setOpen(false)}>
+            <UserRound size={19} />
+            My Account
+          </NavLink>
         </nav>
         <div className="sidebar-bottom">
           <div className="studio-note">
@@ -206,12 +237,13 @@ export function StaffLayout() {
             View Public Website <ArrowUpRight size={15} />
           </Link>
           <div className="staff-identity">
-            <span className="avatar">
-              {account.name
-                .split(" ")
-                .map((x) => x[0])
-                .join("")}
-            </span>
+            <Link
+              to="/staff/account"
+              aria-label="Account Settings"
+              onClick={() => setOpen(false)}
+            >
+              <Avatar account={account} />
+            </Link>
             <div>
               <strong>{account.name}</strong>
               <small>

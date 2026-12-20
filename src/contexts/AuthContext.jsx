@@ -26,9 +26,22 @@ export function AuthProvider({ children }) {
     setAccount(null);
   };
   const refreshAccount = async () => setAccount(await authService.session());
+  const updateProfile = async (input) =>
+    setAccount(await authService.profile(input));
+  const updatePassword = async (input) =>
+    setAccount(await authService.password(input));
   return (
     <AuthContext.Provider
-      value={{ account, ready, login, register, logout, refreshAccount }}
+      value={{
+        account,
+        ready,
+        login,
+        register,
+        logout,
+        refreshAccount,
+        updateProfile,
+        updatePassword,
+      }}
     >
       {children}
     </AuthContext.Provider>

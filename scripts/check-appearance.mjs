@@ -39,7 +39,7 @@ async function checkFocus(route) {
 }
 for (const width of [1440, 1280, 1024, 768, 390, 320]) {
   await page.setViewportSize({ width, height: 1000 });
-  for (const route of ["/", "/designs", "/login"]) {
+  for (const route of ["/", "/designs", "/fabrics", "/login"]) {
     await page.goto(base + route);
     await page.locator("main").waitFor();
     await page.locator(".loading").waitFor({ state: "hidden" });
@@ -80,6 +80,7 @@ for (const width of [1440, 1280, 1024, 768, 390, 320]) {
     "/staff/inventory/f1",
     "/staff/reports",
     "/staff/users",
+    "/staff/account",
   ]) {
     await page.goto(base + route);
     await page.locator("main").waitFor();

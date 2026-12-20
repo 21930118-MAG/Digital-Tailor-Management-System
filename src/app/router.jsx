@@ -20,6 +20,7 @@ import DesignManagement from "../pages/staff/DesignManagement.jsx";
 import Inventory from "../pages/staff/Inventory.jsx";
 import Reports from "../pages/staff/Reports.jsx";
 import StaffManagement from "../pages/staff/StaffManagement.jsx";
+import MyAccount from "../pages/MyAccount.jsx";
 function Guard({ roles }) {
   const { account, ready } = useAuth(),
     location = useLocation();
@@ -56,6 +57,7 @@ export default function AppRoutes() {
           <Route path="register" element={<AuthPage register />} />
           <Route path="access-denied" element={<AccessDenied />} />
           <Route element={<Guard roles={["customer"]} />}>
+            <Route path="account" element={<MyAccount />} />
             <Route path="my-orders" element={<MyOrders />} />
             <Route path="my-orders/:orderId" element={<OrderDetails />} />
           </Route>
@@ -63,6 +65,7 @@ export default function AppRoutes() {
         </Route>
         <Route element={<Guard roles={["helper", "senior"]} />}>
           <Route path="staff" element={<StaffLayout />}>
+            <Route path="account" element={<MyAccount />} />
             <Route index element={<Dashboard />} />
             <Route path="orders" element={<MyOrders staff />} />
             <Route path="orders/new" element={<RequestOrder staff />} />

@@ -44,7 +44,21 @@ npm start
 
 Open [The Good Fit](http://127.0.0.1:3000/login). For the fictional data, sign in with `customer@thegoodfit.demo`, `sulaiman.hawwa@thegoodfit.demo` or `mahmoud.ag@thegoodfit.demo` and password `Tailor123!`. Try a different browser profile for each role. Submit a customer request, approve it in the senior profile, then open the assigned job as the helper. Refresh the customer's order to see the saved changes.
 
-`db:setup` applies [schema.sql](../server/db/schema.sql) to an existing database. It creates missing tables and leaves existing records intact. It does not migrate an older table layout. `db:seed` loads fixtures only into empty tables in a development database. It creates all four fictional accounts, hashes their passwords and issues private links. The seeded credentials are public. Use only fictional data in this environment.
+`db:setup` applies [schema.sql](../server/db/schema.sql) to an existing database. It creates missing tables and adds missing profile columns while retaining the existing data. `db:seed` loads fixtures only into empty tables in a development database. It creates all four fictional accounts, hashes their passwords and issues private links. The seeded credentials are public. Use only fictional data in this environment.
+
+### Updating a database created before My Account
+
+Fresh databases already contain the new columns. For a previous installation, run `npm run db:setup` with a database user allowed to alter `user_accounts`. If the app account has limited privileges, the administrator can instead run the following once in Workbench on each old schema, including `good_fit_test` if used. Check for existing columns before adding them.
+
+```sql
+USE good_fit;
+SHOW COLUMNS FROM user_accounts;
+ALTER TABLE user_accounts
+  ADD COLUMN staff_phone VARCHAR(40) NOT NULL DEFAULT '',
+  ADD COLUMN avatar MEDIUMBLOB;
+```
+
+Customer phone numbers remain on the linked contact. Staff phone numbers use `staff_phone`. Optional profile photos are stored as small JPEG thumbnails. Account IDs and order relationships stay unchanged. Rebuild React and restart Express after updating.
 
 For later runs, start MySQL and use `npm start`. Rebuild after frontend or `VITE_` setting changes. Express binds to `127.0.0.1`. A local tracking URL works on the computer running Express. Sharing across computers requires a hosted API and web app.
 

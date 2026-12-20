@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-20T17:07:42.440Z",
+  "checkedAt": "2026-12-20T18:31:44.421Z",
   "baseUrl": "http://127.0.0.1:4286",
   "viewport": {
     "desktop": "1440 × 960",
@@ -11,6 +11,7 @@
     "Customer purchases 2.5 metres and receives an order reference",
     "Customer tailoring request appears in My Orders and persists after refresh",
     "Cross-customer direct URL access is denied",
+    "Customers and staff can reach My Account from their own navigation",
     "Helper saves an intake for a contact without a login",
     "Helper direct senior-only route is denied",
     "Senior approves helper intake with a manually entered expected date",
@@ -34,5 +35,5 @@
     "No uncaught browser JavaScript errors"
   ],
   "consoleErrors": [],
-  "screenshots": 46
+  "screenshots": 49
 }

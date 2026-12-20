@@ -199,6 +199,7 @@ try {
     "Public",
     "/login",
     "Enter clearly labelled customer, helper, or senior demos.",
+    { fullPage: true },
   );
   await go("/register");
   await shot(
@@ -302,6 +303,15 @@ try {
     "/request-order?type=repair",
     "Choose optional mailed intake; garment arrival is required.",
   );
+  await page.getByRole("link", { name: "My Account", exact: true }).click();
+  await page.getByRole("heading", { name: "My Account" }).waitFor();
+  await shot(
+    "15a-customer-account",
+    "Customer Account",
+    "Customer",
+    "/account",
+    "Keep contact details current and manage the photo and password.",
+  );
   await logout();
   await login("helper");
   await shot(
@@ -311,6 +321,16 @@ try {
     "/staff",
     "View assigned work and authorized intakes.",
   );
+  await page.getByRole("link", { name: "My Account", exact: true }).click();
+  await page.getByRole("heading", { name: "My Account" }).waitFor();
+  await shot(
+    "16a-staff-account",
+    "Staff Account",
+    "Helper and senior tailors",
+    "/staff/account",
+    "Open My Account from the staff sidebar to update personal details.",
+  );
+  passed("Customers and staff can reach My Account from their own navigation");
   await go("/staff/orders/new");
   await page.getByRole("button", { name: "New Contact", exact: true }).click();
   await page.getByLabel("Customer Name").fill("Dalia Karim");

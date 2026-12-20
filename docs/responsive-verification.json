@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-20T17:07:33.746Z",
-  "checks": 72,
-  "focusChecks": 366,
+  "checkedAt": "2026-12-20T18:31:42.569Z",
+  "checks": 84,
+  "focusChecks": 450,
   "results": [
     {
       "route": "/",
@@ -18,6 +18,13 @@
       "paragraph": 18
     },
     {
+      "route": "/fabrics",
+      "width": 1440,
+      "scroll": 1440,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
       "route": "/login",
       "width": 1440,
       "scroll": 1440,
@@ -33,6 +40,13 @@
     },
     {
       "route": "/designs",
+      "width": 1280,
+      "scroll": 1280,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
+      "route": "/fabrics",
       "width": 1280,
       "scroll": 1280,
       "body": 16,
@@ -60,6 +74,13 @@
       "paragraph": 18
     },
     {
+      "route": "/fabrics",
+      "width": 1024,
+      "scroll": 1024,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
       "route": "/login",
       "width": 1024,
       "scroll": 1024,
@@ -81,6 +102,13 @@
       "paragraph": 18
     },
     {
+      "route": "/fabrics",
+      "width": 768,
+      "scroll": 768,
+      "body": 16,
+      "paragraph": 18
+    },
+    {
       "route": "/login",
       "width": 768,
       "scroll": 768,
@@ -102,6 +130,13 @@
       "paragraph": 17
     },
     {
+      "route": "/fabrics",
+      "width": 390,
+      "scroll": 390,
+      "body": 16,
+      "paragraph": 17
+    },
+    {
       "route": "/login",
       "width": 390,
       "scroll": 390,
@@ -123,6 +158,13 @@
       "paragraph": 17
     },
     {
+      "route": "/fabrics",
+      "width": 320,
+      "scroll": 320,
+      "body": 16,
+      "paragraph": 17
+    },
+    {
       "route": "/login",
       "width": 320,
       "scroll": 320,
@@ -193,6 +235,13 @@
       "paragraph": 16
     },
     {
+      "route": "/staff/account",
+      "width": 1440,
+      "scroll": 1440,
+      "table": null,
+      "paragraph": 16
+    },
+    {
       "route": "/staff",
       "width": 1280,
       "scroll": 1280,
@@ -256,6 +305,13 @@
       "paragraph": 16
     },
     {
+      "route": "/staff/account",
+      "width": 1280,
+      "scroll": 1280,
+      "table": null,
+      "paragraph": 16
+    },
+    {
       "route": "/staff",
       "width": 1024,
       "scroll": 1024,
@@ -319,6 +375,13 @@
       "paragraph": 14
     },
     {
+      "route": "/staff/account",
+      "width": 1024,
+      "scroll": 1024,
+      "table": null,
+      "paragraph": 14
+    },
+    {
       "route": "/staff",
       "width": 768,
       "scroll": 768,
@@ -382,6 +445,13 @@
       "paragraph": 14
     },
     {
+      "route": "/staff/account",
+      "width": 768,
+      "scroll": 768,
+      "table": null,
+      "paragraph": 14
+    },
+    {
       "route": "/staff",
       "width": 390,
       "scroll": 390,
@@ -445,6 +515,13 @@
       "paragraph": 16
     },
     {
+      "route": "/staff/account",
+      "width": 390,
+      "scroll": 390,
+      "table": null,
+      "paragraph": 16
+    },
+    {
       "route": "/staff",
       "width": 320,
       "scroll": 320,
@@ -502,6 +579,13 @@
     },
     {
       "route": "/staff/users",
+      "width": 320,
+      "scroll": 320,
+      "table": null,
+      "paragraph": 16
+    },
+    {
+      "route": "/staff/account",
       "width": 320,
       "scroll": 320,
       "table": null,

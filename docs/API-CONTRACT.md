@@ -19,6 +19,10 @@ The React client uses camelCase JSON field names. Express serves these routes un
 | `POST /auth/login` | `{email,password}` | Safe Account |
 | `POST /auth/logout` | `{}` | `null` |
 | `POST /auth/register` | `{name,email,phone,password}` | Newly created customer Account |
+| `POST /auth/profile` | `{name,email,phone,avatar?,currentPassword?}` | Signed-in account only. Current password required for email changes. |
+| `POST /auth/password` | `{currentPassword,newPassword}` | Signed-in account only. New password must be different and contain 8 to 128 characters. |
+
+Authentication responses for the current user also include `phone` and `avatar`. Omitting the avatar preserves it. Send `null` to remove it or a small JPEG data URL to replace it. The browser crops uploaded images to a 192 px square before sending them. Credential changes invalidate the other sessions and keep the current session signed in. Roles, activation and account identity are outside the profile update fields.
 
 A safe account contains `{id,name,email,role,active,customerId?}`. New registrations create a customer contact and login together. A staff-created contact can exist without a login. Reset Demo Data is a local mock action only. Express returns 404 for `/demo/reset`.
 

@@ -46,7 +46,13 @@ These accounts are available offline and in a development database populated by 
 | Sulaiman Hawwa (Helper Tailor) | `sulaiman.hawwa@thegoodfit.demo` | Create an intake for a new contact, record measurements and assigned progress |
 | Mahmoud A.G. (Senior Tailor / Admin) | `mahmoud.ag@thegoodfit.demo` | Approve intakes, set dates, record payments, manage stock and staff |
 
-The seeded Maya customer account is `maya@thegoodfit.demo` with the same password, useful for ownership checks. All names, contacts, accounts, and addresses are fictional.
+The seeded Maya customer account is `maya@thegoodfit.demo` with the same password, useful for ownership checks. The logins and customer records are for demonstration only.
+
+### My Account
+
+Customers can open their initials in the header or choose My Account from the mobile menu. Both staff roles have My Account in the sidebar. Edit the name, phone, sign-in email and optional photo, then select Save Profile. Changing the email or password requires the current password. Use the new credentials in the regular sign-in form afterward. Demo shortcuts use the starter credentials.
+
+Use only fictional credentials and photos in the offline demo. Browser demo accounts stay in local storage or temporary memory. They are separate from MySQL accounts.
 
 In the mock demo, try `/track/private-at-1001-7f9c`, `/track/expired-demo` or `/track/revoked-demo`. MySQL orders receive unique private links. Copy a link from the order details page. Senior staff can revoke links.
 
@@ -72,6 +78,7 @@ In the mock demo, try `/track/private-at-1001-7f9c`, `/track/expired-demo` or `/
 | `/designs`, `/fabrics` | `src/pages/public/Catalog.jsx` |
 | `/cart`, `/checkout` | `src/pages/public/CartPages.jsx` |
 | `/login`, `/register` | `src/pages/public/AuthPages.jsx` |
+| `/account`, `/staff/account` | `src/pages/MyAccount.jsx` |
 | `/track`, `/track/:token` | `src/pages/public/Tracking.jsx` |
 | `/request-order`, `/staff/orders/new` | `src/pages/customer/RequestOrder.jsx` |
 | `/my-orders`, `/staff/orders` | `src/pages/customer/MyOrders.jsx` |
