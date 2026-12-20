@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-20T18:23:06.337Z",
+  "checkedAt": "2026-12-20T18:25:39.116Z",
   "sourceFile": "presentation/Digital-Tailor-Demo.html",
-  "sha256": "cb8a5a2af92b3235bdf217bcaac56c04c401502164379f7a23d2b9b7b8b2cb0f",
-  "bytes": 3337224,
+  "sha256": "7d68f5f91e66d0349d734dc291f40092ab8745be78a55b67a0ae8015d46e7568",
+  "bytes": 3341145,
   "internetDisabled": true,
   "runs": [
     {
@@ -13,7 +13,7 @@
         "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
         "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
         "Customer orders 2.5 metres of fabric and receives a confirmation",
-        "Helper role saves a fabric-requiring shop intake for a customer without a login",
+        "Helper searches by phone, copies and clears measurements, then saves a walk-in intake",
         "Helper cannot open senior-only inventory through a direct hash route",
         "Senior switches roles, manually approves the intake, and reserves three metres",
         "Generated file:// tracking link opens the saved helper update and can be pasted into tracking",
@@ -53,7 +53,7 @@
         "Actual file:// HTML opens offline with embedded images, icon, scripts, CSS, and all three font families",
         "Customer login, design-prefilled request, hash navigation, and saved My Orders work",
         "Customer orders 2.5 metres of fabric and receives a confirmation",
-        "Helper role saves a fabric-requiring shop intake for a customer without a login",
+        "Helper searches by phone, copies and clears measurements, then saves a walk-in intake",
         "Helper cannot open senior-only inventory through a direct hash route",
         "Senior switches roles, manually approves the intake, and reserves three metres",
         "Generated file:// tracking link opens the saved helper update and can be pasted into tracking",

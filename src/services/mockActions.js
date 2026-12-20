@@ -6,6 +6,7 @@ import {
   writeStore,
 } from "../mocks/mockStore.js";
 import { createSeedData } from "../mocks/seedData.js";
+import { matchContacts } from "../utils/customerSearch.js";
 import { storage } from "../utils/storage.js";
 import {
   requireRole,
@@ -687,6 +688,29 @@ export const mockActions = {
       history(o, a, "Tracking Link Revoked");
       return o;
     }),
+  findCustomers: (q, page) => {
+    const d = readStore();
+    requireRole(currentAccount(d), ["helper", "senior"]);
+    return matchContacts(d.customers, q, page);
+  },
+  priorMeasurements: (id) => {
+    const d = readStore(),
+      actor = currentAccount(d);
+    requireRole(actor, ["helper", "senior"]);
+    return d.orders
+      .filter(
+        (o) =>
+          o.customerId === id &&
+          canReadOrder(actor, o) &&
+          o.measurements.length,
+      )
+      .reverse()
+      .map((o) => ({
+        id: o.id,
+        garment: o.garment,
+        values: o.measurements.at(-1).values,
+      }));
+  },
   customers: () => {
     const d = readStore(),
       a = currentAccount(d);

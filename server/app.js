@@ -33,6 +33,8 @@ import {
   ordersFor,
   orderDetail,
   directory,
+  findCustomers,
+  priorMeasurements,
   reports,
   tracking,
 } from "./orders/read.js";
@@ -119,6 +121,7 @@ export function createApp(pool, config) {
           actor,
           body: req.body ?? {},
           params: req.params,
+          query: req.query,
           session: req.session,
         });
       },
@@ -181,6 +184,16 @@ export function createApp(pool, config) {
     "/payments",
     route(seniorOnly, ({ db, actor, body }) =>
       mutate(db, actor, id.parse(body.orderId), null, body, secret),
+    ),
+  );
+  api.get(
+    "/customers/search",
+    route(staffRoles, ({ db, query }) => findCustomers(db, query)),
+  );
+  api.get(
+    "/customers/:id/measurements",
+    route(staffRoles, ({ db, actor, params }) =>
+      priorMeasurements(db, actor, id.parse(params.id)),
     ),
   );
   api.get(
@@ -252,11 +265,9 @@ function handleError(error, req, res, next) {
     return res.status(error.status).json({ message: error.message });
   if (error instanceof ZodError) {
     const issue = error.issues[0];
-    return res
-      .status(400)
-      .json({
-        message: (issue.path.join(".") || "Request") + ": " + issue.message,
-      });
+    return res.status(400).json({
+      message: (issue.path.join(".") || "Request") + ": " + issue.message,
+    });
   }
   if (error.type === "entity.parse.failed")
     return res.status(400).json({ message: "Invalid JSON." });
@@ -271,9 +282,7 @@ function handleError(error, req, res, next) {
       .status(409)
       .json({ message: "Another update is in progress. Please retry." });
   console.error("Request failed", error.code || error.name);
-  res
-    .status(500)
-    .json({
-      message: "The studio could not complete your request. Please try again.",
-    });
+  res.status(500).json({
+    message: "The studio could not complete your request. Please try again.",
+  });
 }

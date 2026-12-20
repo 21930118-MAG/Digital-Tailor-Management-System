@@ -70,6 +70,38 @@ await withStudio(async (url, pool) => {
       .getByRole("heading", { name: "Queued", exact: true })
       .waitFor();
     const helper = await login("helper");
+    await helper.goto(url + "/staff/orders/new");
+    const search = helper.getByLabel("Search Customers");
+    await search.fill("no such person");
+    await helper.getByText(/No matches/).waitFor();
+    await search.fill("70555");
+    await helper.getByRole("button", { name: /Leila Haddad/ }).click();
+    await helper.getByLabel("Copy Measurements From").selectOption("AT-1001");
+    assert.equal(await helper.getByLabel("Chest (cm)").inputValue(), "92");
+    await helper.getByRole("button", { name: "Change Customer" }).click();
+    await search.fill("omar@example.com");
+    await helper.getByRole("button", { name: /Omar Faris/ }).click();
+    assert.equal(await helper.getByLabel("Chest (cm)").inputValue(), "");
+    await helper.getByLabel("Garment", { exact: true }).fill("Test coat");
+    await helper.getByLabel("Your Instructions").fill("Test customer lookup");
+    await helper.getByRole("button", { name: "Save Intake Draft" }).click();
+    const draft = await helper
+      .locator(".confirmation strong")
+      .first()
+      .innerText();
+    assert.equal(
+      (
+        await one(
+          pool,
+          "SELECT customer_id FROM orders WHERE order_reference=?",
+          [draft],
+        )
+      ).customer_id,
+      "c2",
+    );
+    console.log(
+      "PASS Search by phone and email, change selection and save the correct customer",
+    );
     await helper.goto(url + "/staff/orders/" + ref);
     await helper.getByLabel("Next Stage").selectOption("In Progress");
     await helper.getByRole("button", { name: "Save Progress" }).click();

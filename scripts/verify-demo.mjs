@@ -228,6 +228,12 @@ async function run(memoryOnly) {
     await logout();
     await login("helper");
     await go("/staff/orders/new");
+    await page.getByLabel("Search Customers").fill("70555014");
+    await page.getByRole("button", { name: /Leila Haddad/ }).click();
+    await page.getByLabel("Copy Measurements From").selectOption("AT-1001");
+    assert.equal(await page.getByLabel("Chest (cm)").inputValue(), "92");
+    await page.getByRole("button", { name: "Change Customer" }).click();
+    assert.equal(await page.getByLabel("Chest (cm)").inputValue(), "");
     await page
       .getByRole("button", { name: "New Contact", exact: true })
       .click();
@@ -250,7 +256,7 @@ async function run(memoryOnly) {
     await ready();
     const intakeId = new URL(page.url()).hash.split("/").pop();
     pass(
-      "Helper role saves a fabric-requiring shop intake for a customer without a login",
+      "Helper searches by phone, copies and clears measurements, then saves a walk-in intake",
     );
     await page.evaluate(() => {
       window.location.hash = "/staff/inventory";

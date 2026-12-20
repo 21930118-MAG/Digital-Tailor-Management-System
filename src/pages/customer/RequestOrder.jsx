@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { catalogService } from "../../services/catalogService.js";
 import { customerService } from "../../services/customerService.js";
+import CustomerSearch from "../../components/orders/CustomerSearch.jsx";
 import { orderService } from "../../services/orderService.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import {
@@ -26,25 +27,24 @@ export default function RequestOrder({ staff = false }) {
         : "Custom Tailoring",
     ),
     [newContact, setNewContact] = useState(false),
-    [customerId, setCustomerId] = useState(""),
+    [customer, setCustomer] = useState(null),
     [fabricId, setFabricId] = useState(""),
     [quantity, setQuantity] = useState("2.5"),
     [handover, setHandover] = useState(false),
     [copied, setCopied] = useState(null),
     [requestKey] = useState(() => crypto.randomUUID()),
     [created, setCreated] = useState(null);
-  const { data, error } = useData(
-    async () => ({
-      catalog: await catalogService.get(),
-      customers: staff ? await customerService.list() : [],
-    }),
-    [staff],
+  const { data, error } = useData(catalogService.get);
+  const fabric = data?.fabrics.find((f) => f.id === fabricId);
+  const customerId = customer?.id;
+  const { data: priorOrders, error: historyError } = useData(
+    async () => (customerId ? customerService.measurements(customerId) : []),
+    [customerId],
   );
-  const fabric = data?.catalog.fabrics.find((f) => f.id === fabricId);
-  const priorOrders =
-    data?.customers
-      .find((c) => c.id === customerId)
-      ?.orders.filter((o) => o.measurements.length) || [];
+  function chooseCustomer(person) {
+    setCustomer(person);
+    setCopied(null);
+  }
   return (
     <div className={staff ? "" : "page-container"}>
       <PageHeading
@@ -127,6 +127,10 @@ export default function RequestOrder({ staff = false }) {
                         : "Submit Request"
                   }
                   onSubmit={async (values) => {
+                    if (staff && !newContact && !customerId)
+                      throw new Error(
+                        "Select a customer from the search results or choose New Contact.",
+                      );
                     const measurements = Object.fromEntries(
                       measures
                         .map((k) => [k, values["measurement" + k]])
@@ -142,7 +146,7 @@ export default function RequestOrder({ staff = false }) {
                               reference: values.reference,
                             }
                           : undefined,
-                      customerId: values.customerId,
+                      customerId,
                       designId: values.designId,
                       garment: values.garment,
                       intakeMethod: values.intakeMethod,
@@ -185,8 +189,7 @@ export default function RequestOrder({ staff = false }) {
                           className={newContact ? "selected" : ""}
                           onClick={() => {
                             setNewContact(true);
-                            setCustomerId("");
-                            setCopied(null);
+                            chooseCustomer(null);
                           }}
                         >
                           New Contact
@@ -204,29 +207,17 @@ export default function RequestOrder({ staff = false }) {
                           <Field label="Contact Notes" name="contactNotes" />
                         </div>
                       ) : (
-                        <Field
-                          label="Choose Customer"
-                          name="customerId"
-                          value={customerId}
-                          onChange={(e) => {
-                            setCustomerId(e.target.value);
-                            setCopied(null);
-                          }}
-                          options={[
-                            { value: "", label: "Select A Customer" },
-                            ...data.customers.map((c) => ({
-                              value: c.id,
-                              label: c.name + " · " + (c.phone || c.email),
-                            })),
-                          ]}
-                          required
+                        <CustomerSearch
+                          customer={customer}
+                          onSelect={chooseCustomer}
                         />
                       )}
-                      <p className="muted">
-                        {newContact &&
-                          "Enter a phone number or email address. "}
-                        Saving a contact does not create a login.
-                      </p>
+                      {newContact && (
+                        <p className="muted">
+                          Enter a phone number or email address. Saving a
+                          contact does not create a login.
+                        </p>
+                      )}
                       <hr />
                     </>
                   )}
@@ -256,7 +247,7 @@ export default function RequestOrder({ staff = false }) {
                         defaultValue={params.get("design") || ""}
                         options={[
                           { value: "", label: "My Own Idea" },
-                          ...data.catalog.designs.map((d) => ({
+                          ...data.designs.map((d) => ({
                             value: d.id,
                             label: d.name,
                           })),
@@ -273,7 +264,8 @@ export default function RequestOrder({ staff = false }) {
                         Optional starting measurements. We can confirm them at
                         the studio.
                       </p>
-                      {!!priorOrders.length && (
+                      {historyError && <Notice error>{historyError}</Notice>}
+                      {!!priorOrders?.length && (
                         <Field
                           label="Copy Measurements From"
                           name="copyFrom"
@@ -304,9 +296,7 @@ export default function RequestOrder({ staff = false }) {
                             key={k}
                             label={k + " (cm)"}
                             name={"measurement" + k}
-                            defaultValue={
-                              copied?.measurements.at(-1)?.values[k] || ""
-                            }
+                            defaultValue={copied?.values[k] || ""}
                             type="number"
                             step="0.01"
                             min="0.01"
@@ -358,7 +348,7 @@ export default function RequestOrder({ staff = false }) {
                                   ? "Choose Fabric"
                                   : "Customer-Supplied / Discuss At Studio",
                             },
-                            ...data.catalog.fabrics.map((f) => ({
+                            ...data.fabrics.map((f) => ({
                               value: f.id,
                               label: `${f.name} · ${money(f.price)}/m · ${f.available} m available`,
                             })),

@@ -118,6 +118,40 @@ test("MySQL studio", async (t) =>
     );
 
     await t.test(
+      "customer search pages, phone formatting and scoped measurements",
+      async () => {
+        await customer("/customers/search?q=Leila", undefined, 403);
+        const { items } = await helper("/customers/search?q=70555014");
+        assert.deepEqual(
+          items.map((c) => c.id),
+          ["c1"],
+        );
+        assert.deepEqual(Object.keys(items[0]).sort(), [
+          "email",
+          "id",
+          "name",
+          "phone",
+        ]);
+        assert.equal((await helper("/customers/c2/measurements")).length, 0);
+        assert.equal(
+          (await senior("/customers/c2/measurements"))[0].id,
+          "AT-1005",
+        );
+        for (let n = 1; n <= 7; n++)
+          await helper("/customers", {
+            name: "Sample " + n,
+            phone: "7000000" + n,
+          });
+        const page = await helper("/customers/search?q=sample");
+        assert.equal(page.items.length, 6);
+        assert.equal(page.more, true);
+        assert.equal(
+          (await helper("/customers/search?q=sample&page=1")).items[0].name,
+          "Sample 7",
+        );
+      },
+    );
+    await t.test(
       "customer intake, revisions, helper work, fittings, payment, collection and private tracking",
       async () => {
         const original = await stock();

@@ -617,7 +617,16 @@ try {
     "Manage roles and activation while protecting the final senior.",
   );
   await go("/staff/orders/new");
-  await field("Choose Customer").selectOption("c1");
+  await field("Search Customers").fill("70555014");
+  await page.getByRole("button", { name: /Leila Haddad/ }).waitFor();
+  await shot(
+    "36a-customer-search",
+    "Find A Customer",
+    "Senior Tailor / Admin",
+    "/staff/orders/new",
+    "Search by name, phone or email. Select a contact before copying earlier measurements.",
+  );
+  await page.getByRole("button", { name: /Leila Haddad/ }).click();
   await field("Copy Measurements From").selectOption("AT-1001");
   assert.equal(await field("Chest (cm)").inputValue(), "92");
   await field("Chest (cm)").fill("96");
@@ -632,7 +641,8 @@ try {
   assert.equal(store.orders[0].measurements[0].values.Chest, 92);
   passed("Copying measurements starts a separate editable order snapshot");
   await go("/staff/orders/new");
-  await field("Choose Customer").selectOption("c2");
+  await field("Search Customers").fill("omar@example.com");
+  await page.getByRole("button", { name: /Omar Faris/ }).click();
   await page.getByLabel("Service Type").selectOption("Fabric Sale");
   await page.locator("select[name=fabricId]").selectOption("f4");
   await field("Required Metres").fill("1.25");

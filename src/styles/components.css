@@ -758,6 +758,66 @@
 .request-layout h2 {
   font-size: 25px;
 }
+.customer-search,
+.customer-search > div {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.customer-search .search-field,
+.customer-search input {
+  width: 100%;
+  min-width: 0;
+}
+.customer-search small,
+.chosen-contact small {
+  display: block;
+  font-size: 16px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.chosen-contact,
+.contact-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 17px;
+  min-width: 0;
+}
+.contact-result {
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+}
+.chosen-contact,
+.contact-result:hover,
+.contact-result:focus-visible {
+  background: var(--lavender);
+  border-color: var(--purple);
+}
+.chosen-contact {
+  flex-wrap: wrap;
+}
+.chosen-contact > div {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.chosen-contact svg,
+.contact-result svg {
+  flex-shrink: 0;
+  color: var(--purple);
+}
+.customer-search button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .request-aside > img {
   height: 290px;
   width: 100%;

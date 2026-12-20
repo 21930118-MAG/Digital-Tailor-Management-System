@@ -54,7 +54,7 @@ In the mock demo, try `/track/private-at-1001-7f9c`, `/track/expired-demo` or `/
 
 1. Sign in as the customer. Choose a design, submit a request, and open it from My Orders. Its price and expected date remain pending.
 2. Add 2.5 metres of Natural Linen to the cart and confirm checkout. Fabric is reserved, with payment and collection at the studio.
-3. Sign in as the helper. In New Shop Order, choose New Contact and record a repair. This creates a customer contact without a login and saves an intake Draft.
+3. Sign in as the helper. In New Shop Order, search for an existing customer by name, phone or email. Choose a result to reuse measurements, or use New Contact to record a walk-in repair without creating a login. A helper saves an intake Draft.
 4. Sign in as the senior, open that draft, manually enter an agreed price and date, assign Sulaiman Hawwa, and approve it.
 5. Sign in as the helper, open the assigned job, and move it to In Progress. Copy the tracking link and open it to see the same saved status.
 6. On `AT-1003`, review the first fitting's requested adjustments. Move back to In Progress, then Ready For Fitting. Record approval for the scheduled second visit. The senior can then mark Ready For Collection.

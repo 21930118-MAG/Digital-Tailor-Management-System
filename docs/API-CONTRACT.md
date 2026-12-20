@@ -111,6 +111,8 @@ No customer contact, measurements, work instructions, staff IDs, prices, payment
 | Method / Route | Request / Response | Scope |
 | --- | --- | --- |
 | `GET /customers` | Array of `{id,name,email,phone,notes,orders:[...permittedOrders]}` | Staff directory; related orders filtered by scope |
+| `GET /customers/search?q=...&page=0` | `{items:[{id,name,email,phone}],more}` | Staff. Six contacts per page, matched by name, email or phone digits. |
+| `GET /customers/:id/measurements` | Array of `{id,garment,values}` | Staff. Latest measurement snapshot for each permitted order of this customer. |
 | `POST /customers` | `{name,email,phone,notes}` -> contact | Staff; no login is created |
 | `GET /staff` | Safe staff Account array with `openOrders` IDs | Senior |
 | `POST /staff` | New `{name,email,password,role}` or existing `{id,role,active}` -> safe Account | Senior; protect final active senior, retain historical references |
