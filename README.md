@@ -203,4 +203,4 @@ The interface uses the new wordmark, browser icon, page metadata, demo email dom
 
 Existing browser records are copied once into the new `the-good-fit-*` storage keys. Orders, payment and measurement history, contact links, the active account, and the fabric bag are preserved. Existing demo account email addresses migrate to `@thegoodfit.demo`. Passwords remain `Tailor123!`.
 
-The original walkthrough is preserved under `docs/backups/` before regenerating the current PDF with the updated screenshots.
+The [current walkthrough](docs/Digital-Tailor-Frontend-Walkthrough.pdf) is included in the project. Older editions remain available in Git history.
