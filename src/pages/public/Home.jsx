@@ -41,7 +41,7 @@ export default function Home() {
             </span>
             <div>
               <strong>A Personal Touch. A Perfect Fit.</strong>
-              <small>Crafted with care at our Beirut studio.</small>
+              <small>Crafted with care at our LIU studio.</small>
             </div>
           </div>
         </div>

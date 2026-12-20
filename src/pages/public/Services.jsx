@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { studioAddress } from "../../utils/studio.js";
 import { ArrowUpRight, Scissors, Ruler, Layers3 } from "lucide-react";
 import { PageHeading } from "../../components/ui/Common.jsx";
 export default function Services() {
@@ -46,7 +47,7 @@ export default function Services() {
       </div>
       <div className="panel visit-panel">
         <h2>Visit The Studio</h2>
-        <p>12 Cedar Lane, Beirut · Monday to Saturday, 9:00 am to 6:00 pm</p>
+        <p>{studioAddress} · Monday to Saturday, 9:00 am to 6:00 pm</p>
         <p className="muted">
           Fictional address and contact details for this project. No delivery or
           online payment is processed.

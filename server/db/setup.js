@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { configuration } from "../config.js";
 import { createPool, one, query, transaction } from "./pool.js";
 import { createSeedData } from "../../src/mocks/seedData.js";
+import { staffUpdates } from "../../src/mocks/demoAccounts.js";
 import { code, sqlTime, check } from "../common.js";
 import { hashPassword, issueLink } from "../security.js";
 
@@ -34,6 +35,60 @@ export async function isEmpty(db) {
   for (const table of tables)
     if (await one(db, "SELECT 1 FROM " + table + " LIMIT 1")) return false;
   return true;
+}
+
+async function addFabric(db, f) {
+  await query(
+    db,
+    "INSERT INTO fabrics (fabric_id,name,material,color,description,image_path,price_per_m,reorder_level_m) VALUES (?,?,?,?,?,?,?,?)",
+    [
+      f.id,
+      f.name,
+      f.material,
+      f.color,
+      f.description,
+      f.image,
+      f.price,
+      f.threshold,
+    ],
+  );
+}
+
+// Apply only the changed fixtures, retaining account IDs, passwords and all prior ledger entries.
+export async function refreshDemo(db) {
+  const seed = createSeedData();
+  check(
+    await one(
+      db,
+      "SELECT account_id FROM user_accounts WHERE account_id='a3' FOR UPDATE",
+    ),
+    "Use db:seed first on an empty development database.",
+  );
+  for (const { id, previous, name, email } of staffUpdates)
+    await query(
+      db,
+      "UPDATE user_accounts SET name=?,email=? WHERE account_id=? AND email=?",
+      [name, email, id, previous],
+    );
+  for (const fabric of seed.fabrics.filter((f) =>
+    ["f5", "f6", "f7"].includes(f.id),
+  )) {
+    if (
+      await one(db, "SELECT fabric_id FROM fabrics WHERE fabric_id=?", [
+        fabric.id,
+      ])
+    )
+      continue;
+    await addFabric(db, fabric);
+    const m = seed.movements.find((m) => m.fabricId === fabric.id);
+    await query(
+      db,
+      `INSERT INTO stock_movements
+      (movement_id,fabric_id,recorded_by_account_id,movement_type,on_hand_delta_m,reserved_delta_m,reason)
+      VALUES (?,?,?,'opening_stock',?,0,?)`,
+      [m.id, m.fabricId, m.actorId, m.physicalChange, m.reason],
+    );
+  }
 }
 
 export async function seed(db, secret) {
@@ -76,21 +131,7 @@ export async function seed(db, secret) {
         d.archived,
       ],
     );
-  for (const f of data.fabrics)
-    await query(
-      db,
-      "INSERT INTO fabrics (fabric_id,name,material,color,description,image_path,price_per_m,reorder_level_m) VALUES (?,?,?,?,?,?,?,?)",
-      [
-        f.id,
-        f.name,
-        f.material,
-        f.color,
-        f.description,
-        f.image,
-        f.price,
-        f.threshold,
-      ],
-    );
+  for (const f of data.fabrics) await addFabric(db, f);
   for (const o of data.orders) {
     const key = Number(o.id.slice(3));
     await query(
@@ -193,7 +234,14 @@ if (
   const config = configuration();
   const pool = createPool(config);
   try {
-    if (process.argv.includes("--seed")) {
+    if (process.argv.includes("--refresh-demo")) {
+      check(
+        config.NODE_ENV !== "production",
+        "Demo updates are disabled in production.",
+      );
+      await transaction(pool, refreshDemo);
+      console.log("Updated starter staff details and missing fabrics.");
+    } else if (process.argv.includes("--seed")) {
       check(
         config.NODE_ENV !== "production",
         "Demo accounts are disabled in production.",

@@ -113,7 +113,7 @@ text('FROM FIRST IDEA TO FINAL COLLECTION',68,117,11,PURPLE,True)
 coverage['/']=[page];c.showPage()
 
 start('A Place For Everyone.',label='ROLES & DEMO ACCESS',subtitle='Navigation, route guards, and mock service actions all apply role rules.')
-roles=[('Public & Customer','Browse designs and fabrics. Submit requests, purchase by the metre, and follow only your own orders.','customer@thegoodfit.demo'),('Helper Tailor','Record shop intakes, measurements, garment arrivals, permitted progress, and fitting feedback.','helper@thegoodfit.demo'),('Senior Tailor / Admin','Approve work and manually agree dates. Manage payments, final release, inventory, reports, and staff.','senior@thegoodfit.demo')]
+roles=[('Public & Customer','Browse designs and fabrics. Submit requests, purchase by the metre, and follow only your own orders.','customer@thegoodfit.demo'),('Helper Tailor','Record shop intakes, measurements, garment arrivals, permitted progress, and fitting feedback.','sulaiman.hawwa@thegoodfit.demo'),('Senior Tailor / Admin','Approve work and manually agree dates. Manage payments, final release, inventory, reports, and staff.','mahmoud.ag@thegoodfit.demo')]
 for i,(title,body,email) in enumerate(roles):
     y=666-i*183
     text(f'0{i+1}',64,y,14,GOLD,True);text(title,110,y,23,PURPLE,True)

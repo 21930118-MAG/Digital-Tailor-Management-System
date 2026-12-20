@@ -1,6 +1,6 @@
 # The Good Fit | Digital Tailor Management
 
-The Good Fit is a React, Node.js, Express and MySQL application for a fictional Beirut tailoring shop. Customers, helpers and senior tailors share the same orders and inventory through the API. A separate [portable HTML demo](presentation/Digital-Tailor-Demo.html) runs offline with its own fictional records.
+The Good Fit is a React, Node.js, Express and MySQL application for a fictional tailoring shop at LIU, Al Khyara - West Bekaa. Customers, helpers and senior tailors share the same orders and inventory through the API. A separate [portable HTML demo](presentation/Digital-Tailor-Demo.html) runs offline with its own fictional records.
 
 ## Install And Run
 
@@ -43,8 +43,8 @@ These accounts are available offline and in a development database populated by 
 | Role | Email | What To Try |
 | --- | --- | --- |
 | Customer | `customer@thegoodfit.demo` | Request tailoring, buy 2.5 m of fabric, view only Leila's orders |
-| Helper Tailor | `helper@thegoodfit.demo` | Create an intake for a new contact, record measurements and assigned progress |
-| Senior Tailor / Admin | `senior@thegoodfit.demo` | Approve intakes, set dates, record payments, manage stock and staff |
+| Sulaiman Hawwa (Helper Tailor) | `sulaiman.hawwa@thegoodfit.demo` | Create an intake for a new contact, record measurements and assigned progress |
+| Mahmoud A.G. (Senior Tailor / Admin) | `mahmoud.ag@thegoodfit.demo` | Approve intakes, set dates, record payments, manage stock and staff |
 
 The seeded Maya customer account is `maya@thegoodfit.demo` with the same password, useful for ownership checks. All names, contacts, accounts, and addresses are fictional.
 
@@ -55,7 +55,7 @@ In the mock demo, try `/track/private-at-1001-7f9c`, `/track/expired-demo` or `/
 1. Sign in as the customer. Choose a design, submit a request, and open it from My Orders. Its price and expected date remain pending.
 2. Add 2.5 metres of Natural Linen to the cart and confirm checkout. Fabric is reserved, with payment and collection at the studio.
 3. Sign in as the helper. In New Shop Order, choose New Contact and record a repair. This creates a customer contact without a login and saves an intake Draft.
-4. Sign in as the senior, open that draft, manually enter an agreed price and date, assign Nour, and approve it.
+4. Sign in as the senior, open that draft, manually enter an agreed price and date, assign Sulaiman Hawwa, and approve it.
 5. Sign in as the helper, open the assigned job, and move it to In Progress. Copy the tracking link and open it to see the same saved status.
 6. On `AT-1003`, review the first fitting's requested adjustments. Move back to In Progress, then Ready For Fitting. Record approval for the scheduled second visit. The senior can then mark Ready For Collection.
 7. For a simple repair, the senior can move directly from In Progress to Ready For Collection. Record the outstanding payment under Payments, then mark Collected. Open View Confirmation to print the receipt summary.

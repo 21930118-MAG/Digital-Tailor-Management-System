@@ -23,7 +23,7 @@ The address will resemble:
 file:///C:/Presentation/Digital-Tailor-Demo.html#/login
 ```
 
-Use the labelled demo buttons on Sign In, or use `customer@thegoodfit.demo`, `helper@thegoodfit.demo`, or `senior@thegoodfit.demo`. Each password is `Tailor123!`.
+Use the labelled demo buttons on Sign In, or use `customer@thegoodfit.demo`, `sulaiman.hawwa@thegoodfit.demo`, or `mahmoud.ag@thegoodfit.demo`. Each password is `Tailor123!`.
 
 ## Presentation Behaviour
 

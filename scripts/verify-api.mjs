@@ -1,4 +1,5 @@
 import { chromium } from "@playwright/test";
+import { demoLogins } from "../src/mocks/demoAccounts.js";
 import assert from "node:assert/strict";
 import { withStudio } from "../tests/integration/harness.js";
 import { one } from "../server/db/pool.js";
@@ -20,7 +21,7 @@ await withStudio(async (url, pool) => {
     }
     async function login(role) {
       const page = await open("/login");
-      await page.getByLabel("Email Address").fill(role + "@thegoodfit.demo");
+      await page.getByLabel("Email Address").fill(demoLogins[role].email);
       await page.getByLabel("Password", { exact: true }).fill("Tailor123!");
       await page.getByRole("button", { name: "Sign In", exact: true }).click();
       await page.waitForURL(

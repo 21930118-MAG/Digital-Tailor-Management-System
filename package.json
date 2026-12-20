@@ -6,6 +6,7 @@
   "scripts": {
     "db:setup": "node server/db/setup.js",
     "db:seed": "node server/db/setup.js --seed",
+    "db:refresh-demo": "node server/db/setup.js --refresh-demo",
     "dev:api": "node --watch server/index.js",
     "dev:mock": "vite --mode mock",
     "start": "node server/index.js",

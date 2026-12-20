@@ -1,5 +1,6 @@
 import StudioImage from "../../components/ui/StudioImage.jsx";
 import { showDemoAccounts } from "../../services/apiClient.js";
+import { demoLogins } from "../../mocks/demoAccounts.js";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { ActionForm, Field } from "../../components/ui/Common.jsx";
@@ -87,37 +88,25 @@ export default function AuthPage({ register = false }) {
               Fictional accounts. Password: <code>Tailor123!</code>
             </p>
             {[
-              [
-                "customer",
-                "Customer",
-                "Browse, request, and follow your orders",
-              ],
-              [
-                "helper",
-                "Helper Tailor",
-                "Intake, measurements, and assigned work",
-              ],
-              [
-                "senior",
-                "Senior Tailor / Admin",
-                "Approve, manage, and run the studio",
-              ],
-            ].map(([role, title, text]) => (
+              ["customer", "Customer"],
+              ["helper", "Helper Tailor"],
+              ["senior", "Senior Tailor / Admin"],
+            ].map(([role, title]) => (
               <ActionForm
                 className="demo-form"
                 key={role}
                 label={"Enter As " + title}
                 onSubmit={() =>
                   auth.login({
-                    email: role + "@thegoodfit.demo",
+                    email: demoLogins[role].email,
                     password: "Tailor123!",
                   })
                 }
                 onSuccess={redirect}
               >
                 <div>
-                  <strong>{title}</strong>
-                  <small>{text}</small>
+                  <strong>{demoLogins[role].name}</strong>
+                  <small>{demoLogins[role].email}</small>
                 </div>
               </ActionForm>
             ))}

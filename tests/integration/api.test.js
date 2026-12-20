@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { demoLogins } from "../../src/mocks/demoAccounts.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { one } from "../../server/db/pool.js";
@@ -61,7 +62,7 @@ test("MySQL studio", async (t) =>
       senior = client(url);
     const login = async (request, role) => {
       const account = await request("/auth/login", {
-        email: role + "@thegoodfit.demo",
+        email: demoLogins[role].email,
         password: "Tailor123!",
       });
       assert.equal(account.role, role);

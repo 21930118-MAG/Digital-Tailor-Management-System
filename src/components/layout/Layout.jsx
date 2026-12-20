@@ -58,7 +58,7 @@ export function PublicLayout() {
       <div className="announcement">
         THOUGHTFULLY MADE. PERFECTLY YOURS.{" "}
         <span>
-          Visit Our Studio In Beirut <ArrowUpRight size={12} />
+          Visit Our Studio In LIU <ArrowUpRight size={12} />
         </span>
       </div>
       <header className="public-header">

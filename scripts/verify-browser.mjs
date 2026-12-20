@@ -757,7 +757,7 @@ try {
   await page.getByRole("heading", { name: "Sara Demo" }).waitFor();
   await page
     .locator(".staff-account")
-    .filter({ hasText: "Nour Mansour" })
+    .filter({ hasText: "Sulaiman Hawwa" })
     .getByRole("button", { name: "Deactivate Account" })
     .click();
   await clickButton("Confirm");

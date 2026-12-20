@@ -1,4 +1,5 @@
 import StudioImage from "../../components/ui/StudioImage.jsx";
+import { studioAddress } from "../../utils/studio.js";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { catalogService } from "../../services/catalogService.js";
@@ -328,10 +329,10 @@ export default function RequestOrder({ staff = false }) {
                         options={["Shop Drop-Off", "Mail"]}
                       />
                       <div className="subtle-box">
-                        For mailed repairs, send your garment to 12 Cedar Lane,
-                        Beirut and include your order reference. Staff will
-                        record its arrival before inspection and approval.
-                        Mailing is optional and arranged by you.
+                        For mailed repairs, send your garment to {studioAddress}{" "}
+                        and include your order reference. Staff will record its
+                        arrival before inspection and approval. Mailing is
+                        optional and arranged by you.
                       </div>
                     </>
                   )}

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { demoLogins } from "../src/mocks/demoAccounts.js";
 import assert from "node:assert/strict";
 import { mockActions as service } from "../src/services/mockActions.js";
 import { createSeedData } from "../src/mocks/seedData.js";
@@ -20,8 +21,39 @@ globalThis.localStorage = {
 function reset(role = "senior") {
   storage.clear();
   writeStore(createSeedData());
-  service.login({ email: role + "@thegoodfit.demo", password: "Tailor123!" });
+  service.login({ email: demoLogins[role].email, password: "Tailor123!" });
 }
+test("older saved demos receive staff logins and opening stock once without resetting orders", () => {
+  reset();
+  const data = readStore();
+  data.version = 2;
+  data.fabrics = data.fabrics.slice(0, 4);
+  data.movements = data.movements.filter((m) =>
+    data.fabrics.some((f) => f.id === m.fabricId),
+  );
+  data.accounts[1].email = "helper@thegoodfit.demo";
+  data.accounts[2].email = "senior@thegoodfit.demo";
+  data.accounts[2].password = "PreviousPassword";
+  writeStore(data);
+  const upgraded = readStore();
+  assert.deepEqual(upgraded.orders, data.orders);
+  assert.equal(
+    service.login({
+      email: "mahmoud.ag@thegoodfit.demo",
+      password: "PreviousPassword",
+    }).name,
+    "Mahmoud A.G.",
+  );
+  assert.equal(
+    service.login({
+      email: "sulaiman.hawwa@thegoodfit.demo",
+      password: "Tailor123!",
+    }).name,
+    "Sulaiman Hawwa",
+  );
+  assert.equal(service.catalog().fabrics.length, 7);
+  assert.equal(readStore().movements.length, data.movements.length + 3);
+});
 const approved = () => {
   const order = service.createOrder({
     type: "Repair Or Alteration",
@@ -39,7 +71,7 @@ const approved = () => {
   return order.id;
 };
 const switchRole = (role) =>
-  service.login({ email: role + "@thegoodfit.demo", password: "Tailor123!" });
+  service.login({ email: demoLogins[role].email, password: "Tailor123!" });
 test("Helper mail intake requires receipt and reassignment ends creator access", () => {
   reset("helper");
   const order = service.createOrder({
@@ -414,7 +446,7 @@ test("Upgrading earlier demo data preserves tracking, stock, refunds and measure
   order.status = "On Hold";
   writeStore(legacy);
   const updated = readStore();
-  assert.equal(updated.version, 2);
+  assert.equal(updated.version, 3);
   assert.deepEqual(updated, readStore());
   assert.equal(netPaid(updated.orders[3].payments), 10);
   assert.equal(updated.orders[3].payments.at(-1).kind, "Refund");
@@ -513,14 +545,20 @@ test("Contact-only intake, senior manual approval, helper update, public redacti
   assert.equal(o.price, null);
   assert.equal(o.expectedDate, null);
   assert.ok(!readStore().accounts.some((a) => a.customerId === o.customerId));
-  service.login({ email: "senior@thegoodfit.demo", password: "Tailor123!" });
+  service.login({
+    email: "mahmoud.ag@thegoodfit.demo",
+    password: "Tailor123!",
+  });
   service.approve({
     orderId: o.id,
     price: 30,
     expectedDate: today(),
     assignedTo: "a2",
   });
-  service.login({ email: "helper@thegoodfit.demo", password: "Tailor123!" });
+  service.login({
+    email: "sulaiman.hawwa@thegoodfit.demo",
+    password: "Tailor123!",
+  });
   service.transition({ orderId: o.id, status: "In Progress" });
   const publicOrder = service.tracking(o.trackingToken);
   assert.equal(publicOrder.status, "In Progress");
@@ -705,6 +743,9 @@ test("A senior can create fabric and record opening stock exactly once", () => {
       }),
     /already/,
   );
-  service.login({ email: "helper@thegoodfit.demo", password: "Tailor123!" });
+  service.login({
+    email: "sulaiman.hawwa@thegoodfit.demo",
+    password: "Tailor123!",
+  });
   assert.throws(() => service.createFabric({}), /denied/i);
 });

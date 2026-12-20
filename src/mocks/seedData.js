@@ -1,4 +1,5 @@
 import { calendarDay } from "../utils/formatters.js";
+import { demoLogins } from "./demoAccounts.js";
 const relativeDate = (days) => {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + days);
@@ -31,8 +32,7 @@ export function createSeedData() {
   const accounts = [
     {
       id: "a1",
-      name: "Leila Haddad",
-      email: "customer@thegoodfit.demo",
+      ...demoLogins.customer,
       password: "Tailor123!",
       role: "customer",
       customerId: "c1",
@@ -40,16 +40,14 @@ export function createSeedData() {
     },
     {
       id: "a2",
-      name: "Nour Mansour",
-      email: "helper@thegoodfit.demo",
+      ...demoLogins.helper,
       password: "Tailor123!",
       role: "helper",
       active: true,
     },
     {
       id: "a3",
-      name: "Rami Khalil",
-      email: "senior@thegoodfit.demo",
+      ...demoLogins.senior,
       password: "Tailor123!",
       role: "senior",
       active: true,
@@ -104,6 +102,39 @@ export function createSeedData() {
       threshold: 5,
       image: "/images/cotton.jpg",
       description: "Soft, dependable cotton for everyday pieces.",
+    },
+    {
+      id: "f5",
+      name: "Indigo Denim",
+      material: "Denim",
+      color: "Indigo",
+      price: 28,
+      threshold: 5,
+      image: "/images/denim.jpg",
+      description:
+        "Midweight cotton denim with a firm weave for trousers, jackets and skirts.",
+    },
+    {
+      id: "f6",
+      name: "Emerald Jersey",
+      material: "Jersey",
+      color: "Emerald",
+      price: 22,
+      threshold: 4,
+      image: "/images/jersey.jpg",
+      description:
+        "A soft, stretchy knit for relaxed tops and dresses that move with you.",
+    },
+    {
+      id: "f7",
+      name: "Cocoa Fleece",
+      material: "Fleece",
+      color: "Cocoa",
+      price: 32,
+      threshold: 3,
+      image: "/images/fleece.jpg",
+      description:
+        "Deep, warm pile for cosy jackets, vests and winter linings.",
     },
   ];
   const designs = [
@@ -296,7 +327,7 @@ export function createSeedData() {
     kind: "Opening Stock",
     lineId: null,
     fabricId: f.id,
-    physicalChange: [24, 18, 2.5, 30][i],
+    physicalChange: [24, 18, 2.5, 30, 22, 16, 12][i],
     reservationChange: 0,
     actorId: "a3",
     reason: "Opening Stock",
@@ -329,7 +360,7 @@ export function createSeedData() {
     },
   );
   return {
-    version: 2,
+    version: 3,
     customers: customers.map((c) => ({ ...c, createdAt: relativeDate(-30) })),
     accounts,
     fabrics: fabrics.map((f) => ({ ...f, archived: false })),

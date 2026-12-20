@@ -42,11 +42,13 @@ npm run build
 npm start
 ```
 
-Open [The Good Fit](http://127.0.0.1:3000/login). For the fictional data, sign in with `customer@thegoodfit.demo`, `helper@thegoodfit.demo` or `senior@thegoodfit.demo` and password `Tailor123!`. Try a different browser profile for each role. Submit a customer request, approve it in the senior profile, then open the assigned job as the helper. Refresh the customer's order to see the saved changes.
+Open [The Good Fit](http://127.0.0.1:3000/login). For the fictional data, sign in with `customer@thegoodfit.demo`, `sulaiman.hawwa@thegoodfit.demo` or `mahmoud.ag@thegoodfit.demo` and password `Tailor123!`. Try a different browser profile for each role. Submit a customer request, approve it in the senior profile, then open the assigned job as the helper. Refresh the customer's order to see the saved changes.
 
 `db:setup` applies [schema.sql](../server/db/schema.sql) to an existing database. It creates missing tables and leaves existing records intact. It does not migrate an older table layout. `db:seed` loads fixtures only into empty tables in a development database. It creates all four fictional accounts, hashes their passwords and issues private links. The seeded credentials are public. Use only fictional data in this environment.
 
 For later runs, start MySQL and use `npm start`. Rebuild after frontend or `VITE_` setting changes. Express binds to `127.0.0.1`. A local tracking URL works on the computer running Express. Sharing across computers requires a hosted API and web app.
+
+For a database seeded before the LIU catalog update, run `npm run db:refresh-demo` once. This updates the two original staff logins and adds Indigo Denim, Emerald Jersey and Cocoa Fleece with opening stock. Existing customer records, orders, passwords and stock history are retained. Fresh installations already include these changes.
 
 ## Development and verification
 

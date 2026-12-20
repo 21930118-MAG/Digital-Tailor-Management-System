@@ -1,4 +1,5 @@
 import { createSeedData } from "./seedData.js";
+import { staffUpdates } from "./demoAccounts.js";
 import { storage } from "../utils/storage.js";
 export const STORE_KEY = "the-good-fit-demo-v1";
 export const SESSION_KEY = "the-good-fit-session-v1";
@@ -6,8 +7,24 @@ export function readStore() {
   const raw = storage.getItem(STORE_KEY);
   if (raw) {
     const data = JSON.parse(raw);
-    if (data.version === 1) {
-      upgradeOrders(data);
+    if (data.version === 1) upgradeOrders(data);
+    if (data.version === 2) {
+      for (const { id, previous, name, email } of staffUpdates) {
+        const user = data.accounts.find(
+          (a) => a.id === id && a.email === previous,
+        );
+        if (user && !data.accounts.some((a) => a.email === email))
+          Object.assign(user, { name, email });
+      }
+      const seed = createSeedData();
+      for (const f of seed.fabrics.filter((f) =>
+        ["f5", "f6", "f7"].includes(f.id),
+      )) {
+        if (data.fabrics.some((item) => item.id === f.id)) continue;
+        data.fabrics.push(f);
+        data.movements.push(seed.movements.find((m) => m.fabricId === f.id));
+      }
+      data.version = 3;
       writeStore(data);
     }
     return data;
